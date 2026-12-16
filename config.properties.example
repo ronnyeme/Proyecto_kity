@@ -1,0 +1,5 @@
+# Plantilla de configuracion de base de datos - Sistema KITY
+# Copiar este archivo como config.properties y completar credenciales reales
+db.url=jdbc:mysql://localhost:3306/bd_kity?useSSL=false&serverTimezone=America/La_Paz
+db.usuario=root
+db.password=CAMBIAR_PASSWORD
