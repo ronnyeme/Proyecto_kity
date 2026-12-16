@@ -1,0 +1,22 @@
+# Compilados y empaquetados de Maven
+target/
+*.jar
+*.war
+*.ear
+
+# Configuración local de IDEs
+../.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Archivos de configuración con credenciales y salida local
+config.properties
+reportes/contratos/*.pdf
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
