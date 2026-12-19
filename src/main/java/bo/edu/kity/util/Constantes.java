@@ -23,4 +23,7 @@ public final class Constantes {
 
     // Reglas base de negocio
     public static final double PORCENTAJE_MAXIMO_PRESTAMO = 0.80; // 80% del avalúo
+    // Roles de Usuario
+    public static final String ROL_ADMIN = "ADMIN";
+    public static final String ROL_EMPLEADO = "EMPLEADO";
 }

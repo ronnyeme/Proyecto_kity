@@ -9,25 +9,42 @@ import java.util.List;
 
 import bo.edu.kity.conexion.Conexion;
 import bo.edu.kity.modelo.Usuario;
+import bo.edu.kity.util.Constantes;
 
 public class UsuarioDAO {
 
     private Connection conexion;
 
     public UsuarioDAO() {
+        conexion = Conexion.getConexion();
+    }
 
-        conexion =
-                Conexion.getConexion();
+    // ========================================
+    // MÉTODO AUXILIAR PARA MAPEAR RESULTSET
+    // ========================================
+
+    private Usuario mapearUsuario(ResultSet resultado) throws SQLException {
+        Usuario usuario = new Usuario();
+        usuario.setIdUsuario(resultado.getInt("id_usuario"));
+        usuario.setUsuario(resultado.getString("usuario"));
+        usuario.setContrasena(resultado.getString("contrasena"));
+        usuario.setNombres(resultado.getString("nombres"));
+        usuario.setCi(resultado.getString("ci"));
+        usuario.setApellidoPaterno(resultado.getString("apellido_paterno"));
+        usuario.setApellidoMaterno(resultado.getString("apellido_materno"));
+        usuario.setTelefono(resultado.getString("telefono"));
+        usuario.setCorreo(resultado.getString("correo"));
+        usuario.setRol(resultado.getString("rol"));
+        usuario.setEstado(resultado.getBoolean("estado"));
+        usuario.setFechaRegistro(resultado.getDate("fecha_registro").toLocalDate());
+        return usuario;
     }
 
     // ========================================
     // INSERTAR
     // ========================================
 
-    public boolean insertar(
-            Usuario usuario
-    ) {
-
+    public boolean insertar(Usuario usuario) {
         String sql = """
                 INSERT INTO usuario (
                     usuario,
@@ -38,86 +55,35 @@ public class UsuarioDAO {
                     apellido_materno,
                     telefono,
                     correo,
+                    rol,
                     estado,
                     fecha_registro
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
-        try {
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            String rol = (usuario.getRol() != null && !usuario.getRol().isBlank())
+                    ? usuario.getRol().trim().toUpperCase()
+                    : Constantes.ROL_EMPLEADO;
 
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
+            sentencia.setString(1, usuario.getUsuario());
+            sentencia.setString(2, usuario.getContrasena());
+            sentencia.setString(3, usuario.getNombres());
+            sentencia.setString(4, usuario.getCi());
+            sentencia.setString(5, usuario.getApellidoPaterno());
+            sentencia.setString(6, usuario.getApellidoMaterno());
+            sentencia.setString(7, usuario.getTelefono());
+            sentencia.setString(8, usuario.getCorreo());
+            sentencia.setString(9, rol);
+            sentencia.setBoolean(10, usuario.isEstado());
+            sentencia.setDate(11, java.sql.Date.valueOf(usuario.getFechaRegistro()));
 
-            sentencia.setString(
-                    1,
-                    usuario.getUsuario()
-            );
-
-            sentencia.setString(
-                    2,
-                    usuario.getContrasena()
-            );
-
-            sentencia.setString(
-                    3,
-                    usuario.getNombres()
-            );
-
-            sentencia.setString(
-                    4,
-                    usuario.getCi()
-            );
-
-            sentencia.setString(
-                    5,
-                    usuario.getApellidoPaterno()
-            );
-
-            sentencia.setString(
-                    6,
-                    usuario.getApellidoMaterno()
-            );
-
-            sentencia.setString(
-                    7,
-                    usuario.getTelefono()
-            );
-
-            sentencia.setString(
-                    8,
-                    usuario.getCorreo()
-            );
-
-            sentencia.setBoolean(
-                    9,
-                    usuario.isEstado()
-            );
-
-            sentencia.setDate(
-                    10,
-                    java.sql.Date.valueOf(
-                            usuario.getFechaRegistro()
-                    )
-            );
-
-            int filasAfectadas =
-                    sentencia.executeUpdate();
-
-            sentencia.close();
-
-            return filasAfectadas > 0;
+            return sentencia.executeUpdate() > 0;
 
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al insertar el usuario."
-            );
-
+            System.out.println("Error al insertar el usuario.");
             e.printStackTrace();
-
             return false;
         }
     }
@@ -126,118 +92,27 @@ public class UsuarioDAO {
     // BUSCAR POR ID
     // ========================================
 
-    public Usuario buscarPorId(
-            int idUsuario
-    ) {
-
+    public Usuario buscarPorId(int idUsuario) {
         String sql = """
                 SELECT *
                 FROM usuario
                 WHERE id_usuario = ?
                 """;
 
-        Usuario usuario = null;
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, idUsuario);
 
-        try {
-
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
-
-            sentencia.setInt(
-                    1,
-                    idUsuario
-            );
-
-            ResultSet resultado =
-                    sentencia.executeQuery();
-
-            if (resultado.next()) {
-
-                usuario =
-                        new Usuario();
-
-                usuario.setIdUsuario(
-                        resultado.getInt(
-                                "id_usuario"
-                        )
-                );
-
-                usuario.setUsuario(
-                        resultado.getString(
-                                "usuario"
-                        )
-                );
-
-                usuario.setContrasena(
-                        resultado.getString(
-                                "contrasena"
-                        )
-                );
-
-                usuario.setNombres(
-                        resultado.getString(
-                                "nombres"
-                        )
-                );
-
-                usuario.setCi(
-                        resultado.getString(
-                                "ci"
-                        )
-                );
-
-                usuario.setApellidoPaterno(
-                        resultado.getString(
-                                "apellido_paterno"
-                        )
-                );
-
-                usuario.setApellidoMaterno(
-                        resultado.getString(
-                                "apellido_materno"
-                        )
-                );
-
-                usuario.setTelefono(
-                        resultado.getString(
-                                "telefono"
-                        )
-                );
-
-                usuario.setCorreo(
-                        resultado.getString(
-                                "correo"
-                        )
-                );
-
-                usuario.setEstado(
-                        resultado.getBoolean(
-                                "estado"
-                        )
-                );
-
-                usuario.setFechaRegistro(
-                        resultado.getDate(
-                                "fecha_registro"
-                        ).toLocalDate()
-                );
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                if (resultado.next()) {
+                    return mapearUsuario(resultado);
+                }
             }
-
-            resultado.close();
-            sentencia.close();
-
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al buscar el usuario."
-            );
-
+            System.out.println("Error al buscar el usuario.");
             e.printStackTrace();
         }
 
-        return usuario;
+        return null;
     }
 
     // ========================================
@@ -245,111 +120,22 @@ public class UsuarioDAO {
     // ========================================
 
     public List<Usuario> listar() {
-
         String sql = """
                 SELECT *
                 FROM usuario
                 ORDER BY id_usuario
                 """;
 
-        List<Usuario> listaUsuarios =
-                new ArrayList<>();
+        List<Usuario> listaUsuarios = new ArrayList<>();
 
-        try {
-
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
-
-            ResultSet resultado =
-                    sentencia.executeQuery();
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql);
+             ResultSet resultado = sentencia.executeQuery()) {
 
             while (resultado.next()) {
-
-                Usuario usuario =
-                        new Usuario();
-
-                usuario.setIdUsuario(
-                        resultado.getInt(
-                                "id_usuario"
-                        )
-                );
-
-                usuario.setUsuario(
-                        resultado.getString(
-                                "usuario"
-                        )
-                );
-
-                usuario.setContrasena(
-                        resultado.getString(
-                                "contrasena"
-                        )
-                );
-
-                usuario.setNombres(
-                        resultado.getString(
-                                "nombres"
-                        )
-                );
-
-                usuario.setCi(
-                        resultado.getString(
-                                "ci"
-                        )
-                );
-
-                usuario.setApellidoPaterno(
-                        resultado.getString(
-                                "apellido_paterno"
-                        )
-                );
-
-                usuario.setApellidoMaterno(
-                        resultado.getString(
-                                "apellido_materno"
-                        )
-                );
-
-                usuario.setTelefono(
-                        resultado.getString(
-                                "telefono"
-                        )
-                );
-
-                usuario.setCorreo(
-                        resultado.getString(
-                                "correo"
-                        )
-                );
-
-                usuario.setEstado(
-                        resultado.getBoolean(
-                                "estado"
-                        )
-                );
-
-                usuario.setFechaRegistro(
-                        resultado.getDate(
-                                "fecha_registro"
-                        ).toLocalDate()
-                );
-
-                listaUsuarios.add(
-                        usuario
-                );
+                listaUsuarios.add(mapearUsuario(resultado));
             }
-
-            resultado.close();
-            sentencia.close();
-
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al listar los usuarios."
-            );
-
+            System.out.println("Error al listar los usuarios.");
             e.printStackTrace();
         }
 
@@ -360,10 +146,7 @@ public class UsuarioDAO {
     // ACTUALIZAR
     // ========================================
 
-    public boolean actualizar(
-            Usuario usuario
-    ) {
-
+    public boolean actualizar(Usuario usuario) {
         String sql = """
                 UPDATE usuario
                 SET usuario = ?,
@@ -374,90 +157,35 @@ public class UsuarioDAO {
                     apellido_materno = ?,
                     telefono = ?,
                     correo = ?,
+                    rol = ?,
                     estado = ?,
                     fecha_registro = ?
                 WHERE id_usuario = ?
                 """;
 
-        try {
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            String rol = (usuario.getRol() != null && !usuario.getRol().isBlank())
+                    ? usuario.getRol().trim().toUpperCase()
+                    : Constantes.ROL_EMPLEADO;
 
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
+            sentencia.setString(1, usuario.getUsuario());
+            sentencia.setString(2, usuario.getContrasena());
+            sentencia.setString(3, usuario.getNombres());
+            sentencia.setString(4, usuario.getCi());
+            sentencia.setString(5, usuario.getApellidoPaterno());
+            sentencia.setString(6, usuario.getApellidoMaterno());
+            sentencia.setString(7, usuario.getTelefono());
+            sentencia.setString(8, usuario.getCorreo());
+            sentencia.setString(9, rol);
+            sentencia.setBoolean(10, usuario.isEstado());
+            sentencia.setDate(11, java.sql.Date.valueOf(usuario.getFechaRegistro()));
+            sentencia.setInt(12, usuario.getIdUsuario());
 
-            sentencia.setString(
-                    1,
-                    usuario.getUsuario()
-            );
-
-            sentencia.setString(
-                    2,
-                    usuario.getContrasena()
-            );
-
-            sentencia.setString(
-                    3,
-                    usuario.getNombres()
-            );
-
-            sentencia.setString(
-                    4,
-                    usuario.getCi()
-            );
-
-            sentencia.setString(
-                    5,
-                    usuario.getApellidoPaterno()
-            );
-
-            sentencia.setString(
-                    6,
-                    usuario.getApellidoMaterno()
-            );
-
-            sentencia.setString(
-                    7,
-                    usuario.getTelefono()
-            );
-
-            sentencia.setString(
-                    8,
-                    usuario.getCorreo()
-            );
-
-            sentencia.setBoolean(
-                    9,
-                    usuario.isEstado()
-            );
-
-            sentencia.setDate(
-                    10,
-                    java.sql.Date.valueOf(
-                            usuario.getFechaRegistro()
-                    )
-            );
-
-            sentencia.setInt(
-                    11,
-                    usuario.getIdUsuario()
-            );
-
-            int filasAfectadas =
-                    sentencia.executeUpdate();
-
-            sentencia.close();
-
-            return filasAfectadas > 0;
+            return sentencia.executeUpdate() > 0;
 
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al actualizar el usuario."
-            );
-
+            System.out.println("Error al actualizar el usuario.");
             e.printStackTrace();
-
             return false;
         }
     }
@@ -466,42 +194,19 @@ public class UsuarioDAO {
     // ELIMINAR
     // ========================================
 
-    public boolean eliminar(
-            int idUsuario
-    ) {
-
+    public boolean eliminar(int idUsuario) {
         String sql = """
                 DELETE FROM usuario
                 WHERE id_usuario = ?
                 """;
 
-        try {
-
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
-
-            sentencia.setInt(
-                    1,
-                    idUsuario
-            );
-
-            int filasAfectadas =
-                    sentencia.executeUpdate();
-
-            sentencia.close();
-
-            return filasAfectadas > 0;
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, idUsuario);
+            return sentencia.executeUpdate() > 0;
 
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al eliminar el usuario."
-            );
-
+            System.out.println("Error al eliminar el usuario.");
             e.printStackTrace();
-
             return false;
         }
     }
@@ -510,11 +215,7 @@ public class UsuarioDAO {
     // AUTENTICAR
     // ========================================
 
-    public Usuario autenticar(
-            String nombreUsuario,
-            String contrasena
-    ) {
-
+    public Usuario autenticar(String nombreUsuario, String contrasena) {
         String sql = """
                 SELECT *
                 FROM usuario
@@ -523,113 +224,20 @@ public class UsuarioDAO {
                   AND estado = 1
                 """;
 
-        Usuario usuarioEncontrado =
-                null;
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setString(1, nombreUsuario);
+            sentencia.setString(2, contrasena);
 
-        try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    )
-        ) {
-
-            sentencia.setString(
-                    1,
-                    nombreUsuario
-            );
-
-            sentencia.setString(
-                    2,
-                    contrasena
-            );
-
-            try (
-                ResultSet resultado =
-                        sentencia.executeQuery()
-            ) {
-
+            try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-
-                    usuarioEncontrado =
-                            new Usuario();
-
-                    usuarioEncontrado.setIdUsuario(
-                            resultado.getInt(
-                                    "id_usuario"
-                            )
-                    );
-
-                    usuarioEncontrado.setUsuario(
-                            resultado.getString(
-                                    "usuario"
-                            )
-                    );
-
-                    usuarioEncontrado.setContrasena(
-                            resultado.getString(
-                                    "contrasena"
-                            )
-                    );
-
-                    usuarioEncontrado.setNombres(
-                            resultado.getString(
-                                    "nombres"
-                            )
-                    );
-
-                    usuarioEncontrado.setCi(
-                            resultado.getString(
-                                    "ci"
-                            )
-                    );
-
-                    usuarioEncontrado.setApellidoPaterno(
-                            resultado.getString(
-                                    "apellido_paterno"
-                            )
-                    );
-
-                    usuarioEncontrado.setApellidoMaterno(
-                            resultado.getString(
-                                    "apellido_materno"
-                            )
-                    );
-
-                    usuarioEncontrado.setTelefono(
-                            resultado.getString(
-                                    "telefono"
-                            )
-                    );
-
-                    usuarioEncontrado.setCorreo(
-                            resultado.getString(
-                                    "correo"
-                            )
-                    );
-
-                    usuarioEncontrado.setEstado(
-                            resultado.getBoolean(
-                                    "estado"
-                            )
-                    );
-
-                    usuarioEncontrado.setFechaRegistro(
-                            resultado.getDate(
-                                    "fecha_registro"
-                            ).toLocalDate()
-                    );
+                    return mapearUsuario(resultado);
                 }
             }
-
         } catch (SQLException e) {
-
-            System.out.println(
-                    "Error al autenticar al usuario."
-            );
-
+            System.out.println("Error al autenticar al usuario.");
             e.printStackTrace();
         }
 
-        return usuarioEncontrado;
+        return null;
     }
 }

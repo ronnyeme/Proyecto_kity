@@ -15,6 +15,7 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -33,6 +34,7 @@ import javax.swing.table.JTableHeader;
 import bo.edu.kity.dao.UsuarioDAO;
 import bo.edu.kity.modelo.Usuario;
 import bo.edu.kity.servicio.AuditoriaServicio;
+import bo.edu.kity.util.Constantes;
 
 public class FrmUsuario extends JInternalFrame {
 
@@ -40,39 +42,21 @@ public class FrmUsuario extends JInternalFrame {
     // COLORES GENERALES
     // =====================================================
 
-    private static final Color COLOR_FONDO =
-            new Color(245, 247, 250);
-
-    private static final Color COLOR_PANEL =
-            Color.WHITE;
-
-    private static final Color COLOR_TITULO =
-            new Color(35, 45, 65);
-
-    private static final Color COLOR_SUBTITULO =
-            new Color(90, 100, 115);
-
-    private static final Color COLOR_BORDE =
-            new Color(215, 220, 228);
-
-    private static final Color COLOR_CAMPO_BLOQUEADO =
-            new Color(238, 241, 245);
+    private static final Color COLOR_FONDO = new Color(245, 247, 250);
+    private static final Color COLOR_PANEL = Color.WHITE;
+    private static final Color COLOR_TITULO = new Color(35, 45, 65);
+    private static final Color COLOR_SUBTITULO = new Color(90, 100, 115);
+    private static final Color COLOR_BORDE = new Color(215, 220, 228);
+    private static final Color COLOR_CAMPO_BLOQUEADO = new Color(238, 241, 245);
 
     // =====================================================
     // COLORES DE ESTADO
     // =====================================================
 
-    private static final Color VERDE_FONDO =
-            new Color(198, 239, 206);
-
-    private static final Color VERDE_TEXTO =
-            new Color(0, 97, 0);
-
-    private static final Color ROJO_FONDO =
-            new Color(255, 199, 206);
-
-    private static final Color ROJO_TEXTO =
-            new Color(156, 0, 6);
+    private static final Color VERDE_FONDO = new Color(198, 239, 206);
+    private static final Color VERDE_TEXTO = new Color(0, 97, 0);
+    private static final Color ROJO_FONDO = new Color(255, 199, 206);
+    private static final Color ROJO_TEXTO = new Color(156, 0, 6);
 
     // =====================================================
     // CAMPOS
@@ -88,6 +72,7 @@ public class FrmUsuario extends JInternalFrame {
     private final JTextField txtTelefono;
     private final JTextField txtCorreo;
 
+    private final JComboBox<String> cmbRol;
     private final JCheckBox chkEstado;
 
     // =====================================================
@@ -120,214 +105,91 @@ public class FrmUsuario extends JInternalFrame {
     // CONSTRUCTOR
     // =====================================================
 
-    public FrmUsuario(
-            Usuario usuarioAutenticado
-    ) {
+    public FrmUsuario(Usuario usuarioAutenticado) {
 
-        super(
-                "Gestión de Usuarios",
-                true,
-                true,
-                true,
-                true
-        );
+        super("Gestión de Usuarios", true, true, true, true);
 
-        this.usuarioAutenticado =
-                usuarioAutenticado;
+        this.usuarioAutenticado = usuarioAutenticado;
+        usuarioDAO = new UsuarioDAO();
+        auditoriaServicio = new AuditoriaServicio();
 
-        usuarioDAO =
-                new UsuarioDAO();
+        setSize(1140, 700);
+        setMinimumSize(new Dimension(920, 580));
 
-        auditoriaServicio =
-                new AuditoriaServicio();
-
-        setSize(
-                1100,
-                680
-        );
-
-        setMinimumSize(
-                new Dimension(
-                        900,
-                        560
-                )
-        );
-
-        // =================================================
         // CAMPOS
-        // =================================================
+        txtIdUsuario = new JTextField(18);
+        txtUsuario = new JTextField(18);
+        txtContrasena = new JPasswordField(18);
+        txtNombres = new JTextField(18);
+        txtCi = new JTextField(18);
+        txtApellidoPaterno = new JTextField(18);
+        txtApellidoMaterno = new JTextField(18);
+        txtTelefono = new JTextField(18);
+        txtCorreo = new JTextField(18);
 
-        txtIdUsuario =
-                new JTextField(18);
+        txtIdUsuario.setEditable(false);
+        aplicarEstiloCampoBloqueado(txtIdUsuario);
 
-        txtUsuario =
-                new JTextField(18);
+        // ROL
+        cmbRol = new JComboBox<>(new String[]{
+                Constantes.ROL_EMPLEADO,
+                Constantes.ROL_ADMIN
+        });
+        cmbRol.setPreferredSize(new Dimension(190, 30));
+        cmbRol.setFont(new Font("SansSerif", Font.PLAIN, 12));
 
-        txtContrasena =
-                new JPasswordField(18);
-
-        txtNombres =
-                new JTextField(18);
-
-        txtCi =
-                new JTextField(18);
-
-        txtApellidoPaterno =
-                new JTextField(18);
-
-        txtApellidoMaterno =
-                new JTextField(18);
-
-        txtTelefono =
-                new JTextField(18);
-
-        txtCorreo =
-                new JTextField(18);
-
-        txtIdUsuario.setEditable(
-                false
-        );
-
-        aplicarEstiloCampoBloqueado(
-                txtIdUsuario
-        );
-
-        // =================================================
         // ESTADO
-        // =================================================
+        chkEstado = new JCheckBox("Activo");
+        chkEstado.setSelected(true);
+        chkEstado.setOpaque(false);
+        chkEstado.setFont(new Font("SansSerif", Font.BOLD, 12));
 
-        chkEstado =
-                new JCheckBox(
-                        "Activo"
-                );
-
-        chkEstado.setSelected(
-                true
-        );
-
-        chkEstado.setOpaque(
-                false
-        );
-
-        chkEstado.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
-        );
-
-        // =================================================
         // BOTONES
-        // =================================================
+        btnNuevo = new JButton("Nuevo");
+        btnGuardar = new JButton("Guardar");
+        btnActualizar = new JButton("Actualizar");
+        btnCambiarEstado = new JButton("Activar / Inactivar");
+        btnBuscar = new JButton("Buscar");
+        btnLimpiar = new JButton("Limpiar");
 
-        btnNuevo =
-                new JButton(
-                        "Nuevo"
-                );
+        configurarBoton(btnNuevo);
+        configurarBoton(btnGuardar);
+        configurarBoton(btnActualizar);
+        configurarBoton(btnCambiarEstado);
+        configurarBoton(btnBuscar);
+        configurarBoton(btnLimpiar);
 
-        btnGuardar =
-                new JButton(
-                        "Guardar"
-                );
-
-        btnActualizar =
-                new JButton(
-                        "Actualizar"
-                );
-
-        btnCambiarEstado =
-                new JButton(
-                        "Activar / Inactivar"
-                );
-
-        btnBuscar =
-                new JButton(
-                        "Buscar"
-                );
-
-        btnLimpiar =
-                new JButton(
-                        "Limpiar"
-                );
-
-        configurarBoton(
-                btnNuevo
-        );
-
-        configurarBoton(
-                btnGuardar
-        );
-
-        configurarBoton(
-                btnActualizar
-        );
-
-        configurarBoton(
-                btnCambiarEstado
-        );
-
-        configurarBoton(
-                btnBuscar
-        );
-
-        configurarBoton(
-                btnLimpiar
-        );
-
-        // =================================================
         // TABLA
-        // =================================================
+        modeloTabla = new DefaultTableModel(
+                new Object[]{
+                        "ID",
+                        "Usuario",
+                        "Nombres",
+                        "C.I.",
+                        "Apellido paterno",
+                        "Apellido materno",
+                        "Teléfono",
+                        "Correo",
+                        "Rol",
+                        "Estado",
+                        "Fecha registro"
+                },
+                0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
-        modeloTabla =
-                new DefaultTableModel(
-                        new Object[]{
-                                "ID",
-                                "Usuario",
-                                "Nombres",
-                                "C.I.",
-                                "Apellido paterno",
-                                "Apellido materno",
-                                "Teléfono",
-                                "Correo",
-                                "Estado",
-                                "Fecha registro"
-                        },
-                        0
-                ) {
-
-                    @Override
-                    public boolean isCellEditable(
-                            int row,
-                            int column
-                    ) {
-
-                        return false;
-                    }
-                };
-
-        tablaUsuarios =
-                new JTable(
-                        modeloTabla
-                );
-
-        tablaUsuarios.setSelectionMode(
-                ListSelectionModel
-                        .SINGLE_SELECTION
-        );
-
-        tablaUsuarios.setAutoCreateRowSorter(
-                true
-        );
+        tablaUsuarios = new JTable(modeloTabla);
+        tablaUsuarios.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaUsuarios.setAutoCreateRowSorter(true);
 
         configurarTabla();
-
         construirInterfaz();
-
         configurarEventos();
-
         cargarUsuarios();
-
         limpiarFormulario();
     }
 
@@ -337,171 +199,42 @@ public class FrmUsuario extends JInternalFrame {
 
     private void construirInterfaz() {
 
-        JPanel panelPrincipal =
-                new JPanel(
-                        new BorderLayout(
-                                15,
-                                15
-                        )
-                );
+        JPanel panelPrincipal = new JPanel(new BorderLayout(15, 15));
+        panelPrincipal.setBackground(COLOR_FONDO);
+        panelPrincipal.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-        panelPrincipal.setBackground(
-                COLOR_FONDO
-        );
+        panelPrincipal.add(crearPanelEncabezado(), BorderLayout.NORTH);
 
-        panelPrincipal.setBorder(
-                new EmptyBorder(
-                        15,
-                        15,
-                        15,
-                        15
-                )
-        );
+        JPanel panelCentro = new JPanel(new BorderLayout(10, 12));
+        panelCentro.setOpaque(false);
 
-        // =================================================
-        // ENCABEZADO
-        // =================================================
+        JPanel panelSuperior = new JPanel(new BorderLayout(0, 10));
+        panelSuperior.setOpaque(false);
+        panelSuperior.add(crearPanelFormulario(), BorderLayout.CENTER);
+        panelSuperior.add(crearPanelBotones(), BorderLayout.SOUTH);
 
-        JPanel panelEncabezado =
-                crearPanelEncabezado();
+        panelCentro.add(panelSuperior, BorderLayout.NORTH);
 
-        panelPrincipal.add(
-                panelEncabezado,
-                BorderLayout.NORTH
-        );
+        JScrollPane scrollTabla = new JScrollPane(tablaUsuarios);
+        scrollTabla.setPreferredSize(new Dimension(1040, 320));
+        scrollTabla.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                " Usuarios registrados "
+        ));
+        scrollTabla.getViewport().setBackground(Color.WHITE);
 
-        // =================================================
-        // CENTRO
-        // =================================================
+        panelCentro.add(scrollTabla, BorderLayout.CENTER);
+        panelPrincipal.add(panelCentro, BorderLayout.CENTER);
 
-        JPanel panelCentro =
-                new JPanel(
-                        new BorderLayout(
-                                10,
-                                12
-                        )
-                );
+        JScrollPane scrollGeneral = new JScrollPane(panelPrincipal);
+        scrollGeneral.setBorder(null);
+        scrollGeneral.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollGeneral.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+        scrollGeneral.getHorizontalScrollBar().setUnitIncrement(16);
+        scrollGeneral.getViewport().setBackground(COLOR_FONDO);
 
-        panelCentro.setOpaque(
-                false
-        );
-
-        JPanel panelFormulario =
-                crearPanelFormulario();
-
-        JPanel panelBotones =
-                crearPanelBotones();
-
-        JPanel panelSuperior =
-                new JPanel(
-                        new BorderLayout(
-                                0,
-                                10
-                        )
-                );
-
-        panelSuperior.setOpaque(
-                false
-        );
-
-        panelSuperior.add(
-                panelFormulario,
-                BorderLayout.CENTER
-        );
-
-        panelSuperior.add(
-                panelBotones,
-                BorderLayout.SOUTH
-        );
-
-        panelCentro.add(
-                panelSuperior,
-                BorderLayout.NORTH
-        );
-
-        // =================================================
-        // TABLA
-        // =================================================
-
-        JScrollPane scrollTabla =
-                new JScrollPane(
-                        tablaUsuarios
-                );
-
-        scrollTabla.setPreferredSize(
-                new Dimension(
-                        1000,
-                        320
-                )
-        );
-
-        scrollTabla.setBorder(
-                BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        " Usuarios registrados "
-                )
-        );
-
-        scrollTabla
-                .getViewport()
-                .setBackground(
-                        Color.WHITE
-                );
-
-        panelCentro.add(
-                scrollTabla,
-                BorderLayout.CENTER
-        );
-
-        panelPrincipal.add(
-                panelCentro,
-                BorderLayout.CENTER
-        );
-
-        // =================================================
-        // SCROLL GENERAL
-        // =================================================
-
-        JScrollPane scrollGeneral =
-                new JScrollPane(
-                        panelPrincipal
-                );
-
-        scrollGeneral.setBorder(
-                null
-        );
-
-        scrollGeneral.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scrollGeneral.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scrollGeneral
-                .getVerticalScrollBar()
-                .setUnitIncrement(
-                        16
-                );
-
-        scrollGeneral
-                .getHorizontalScrollBar()
-                .setUnitIncrement(
-                        16
-                );
-
-        scrollGeneral
-                .getViewport()
-                .setBackground(
-                        COLOR_FONDO
-                );
-
-        setContentPane(
-                scrollGeneral
-        );
+        setContentPane(scrollGeneral);
     }
 
     // =====================================================
@@ -510,97 +243,33 @@ public class FrmUsuario extends JInternalFrame {
 
     private JPanel crearPanelEncabezado() {
 
-        JPanel panel =
-                new JPanel(
-                        new BorderLayout()
-                );
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(COLOR_PANEL);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                new EmptyBorder(12, 18, 12, 18)
+        ));
 
-        panel.setBackground(
-                COLOR_PANEL
-        );
+        JPanel textos = new JPanel(new GridBagLayout());
+        textos.setOpaque(false);
 
-        panel.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        new EmptyBorder(
-                                12,
-                                18,
-                                12,
-                                18
-                        )
-                )
-        );
-
-        JPanel textos =
-                new JPanel(
-                        new GridBagLayout()
-                );
-
-        textos.setOpaque(
-                false
-        );
-
-        GridBagConstraints gbc =
-                new GridBagConstraints();
-
+        GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.anchor =
-                GridBagConstraints.WEST;
+        gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel lblTitulo =
-                new JLabel(
-                        "GESTIÓN DE USUARIOS"
-                );
-
-        lblTitulo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        20
-                )
-        );
-
-        lblTitulo.setForeground(
-                COLOR_TITULO
-        );
-
-        textos.add(
-                lblTitulo,
-                gbc
-        );
+        JLabel lblTitulo = new JLabel("GESTIÓN DE USUARIOS");
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 20));
+        lblTitulo.setForeground(COLOR_TITULO);
+        textos.add(lblTitulo, gbc);
 
         gbc.gridy = 1;
+        JLabel lblSubtitulo = new JLabel("Administración de usuarios, roles y acceso al sistema");
+        lblSubtitulo.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblSubtitulo.setForeground(COLOR_SUBTITULO);
+        textos.add(lblSubtitulo, gbc);
 
-        JLabel lblSubtitulo =
-                new JLabel(
-                        "Administración de usuarios y acceso al sistema"
-                );
-
-        lblSubtitulo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        12
-                )
-        );
-
-        lblSubtitulo.setForeground(
-                COLOR_SUBTITULO
-        );
-
-        textos.add(
-                lblSubtitulo,
-                gbc
-        );
-
-        panel.add(
-                textos,
-                BorderLayout.WEST
-        );
-
+        panel.add(textos, BorderLayout.WEST);
         return panel;
     }
 
@@ -610,189 +279,62 @@ public class FrmUsuario extends JInternalFrame {
 
     private JPanel crearPanelFormulario() {
 
-        JPanel panel =
-                new JPanel(
-                        new GridBagLayout()
-                );
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(COLOR_PANEL);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                new EmptyBorder(15, 18, 15, 18)
+        ));
 
-        panel.setBackground(
-                COLOR_PANEL
-        );
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 10, 6, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        panel.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        new EmptyBorder(
-                                15,
-                                18,
-                                15,
-                                18
-                        )
-                )
-        );
-
-        GridBagConstraints gbc =
-                new GridBagConstraints();
-
-        gbc.insets =
-                new Insets(
-                        6,
-                        10,
-                        6,
-                        10
-                );
-
-        gbc.fill =
-                GridBagConstraints.HORIZONTAL;
-
-        // =================================================
         // CREDENCIALES
-        // =================================================
-
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 4;
         gbc.weightx = 1;
-
-        panel.add(
-                crearTituloSeccion(
-                        "Credenciales"
-                ),
-                gbc
-        );
+        panel.add(crearTituloSeccion("Credenciales y permisos"), gbc);
 
         gbc.gridwidth = 1;
-
-        agregarCampo(
-                panel,
-                gbc,
-                0,
-                1,
-                "ID:",
-                txtIdUsuario
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                2,
-                1,
-                "Usuario:",
-                txtUsuario
-        );
-
-        agregarCampoPassword(
-                panel,
-                gbc,
-                0,
-                2,
-                "Contraseña:",
-                txtContrasena
-        );
+        agregarCampo(panel, gbc, 0, 1, "ID:", txtIdUsuario);
+        agregarCampo(panel, gbc, 2, 1, "Usuario:", txtUsuario);
+        agregarCampoPassword(panel, gbc, 0, 2, "Contraseña:", txtContrasena);
 
         gbc.gridx = 2;
         gbc.gridy = 2;
         gbc.weightx = 0;
-
-        panel.add(
-                crearLabel(
-                        "Estado:"
-                ),
-                gbc
-        );
+        panel.add(crearLabel("Rol:"), gbc);
 
         gbc.gridx = 3;
         gbc.weightx = 1;
-
-        panel.add(
-                chkEstado,
-                gbc
-        );
-
-        // =================================================
-        // DATOS PERSONALES
-        // =================================================
+        panel.add(cmbRol, gbc);
 
         gbc.gridx = 0;
         gbc.gridy = 3;
+        gbc.weightx = 0;
+        panel.add(crearLabel("Estado:"), gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        panel.add(chkEstado, gbc);
+
+        // DATOS PERSONALES
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         gbc.gridwidth = 4;
-
-        JLabel lblDatos =
-                crearTituloSeccion(
-                        "Datos personales"
-                );
-
-        lblDatos.setBorder(
-                new EmptyBorder(
-                        12,
-                        0,
-                        2,
-                        0
-                )
-        );
-
-        panel.add(
-                lblDatos,
-                gbc
-        );
+        JLabel lblDatos = crearTituloSeccion("Datos personales");
+        lblDatos.setBorder(new EmptyBorder(12, 0, 2, 0));
+        panel.add(lblDatos, gbc);
 
         gbc.gridwidth = 1;
-
-        agregarCampo(
-                panel,
-                gbc,
-                0,
-                4,
-                "Nombres:",
-                txtNombres
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                2,
-                4,
-                "C.I.:",
-                txtCi
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                0,
-                5,
-                "Apellido paterno:",
-                txtApellidoPaterno
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                2,
-                5,
-                "Apellido materno:",
-                txtApellidoMaterno
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                0,
-                6,
-                "Teléfono:",
-                txtTelefono
-        );
-
-        agregarCampo(
-                panel,
-                gbc,
-                2,
-                6,
-                "Correo:",
-                txtCorreo
-        );
+        agregarCampo(panel, gbc, 0, 5, "Nombres:", txtNombres);
+        agregarCampo(panel, gbc, 2, 5, "C.I.:", txtCi);
+        agregarCampo(panel, gbc, 0, 6, "Apellido paterno:", txtApellidoPaterno);
+        agregarCampo(panel, gbc, 2, 6, "Apellido materno:", txtApellidoMaterno);
+        agregarCampo(panel, gbc, 0, 7, "Teléfono:", txtTelefono);
+        agregarCampo(panel, gbc, 2, 7, "Correo:", txtCorreo);
 
         return panel;
     }
@@ -803,43 +345,14 @@ public class FrmUsuario extends JInternalFrame {
 
     private JPanel crearPanelBotones() {
 
-        JPanel panel =
-                new JPanel(
-                        new FlowLayout(
-                                FlowLayout.CENTER,
-                                10,
-                                6
-                        )
-                );
-
-        panel.setOpaque(
-                false
-        );
-
-        panel.add(
-                btnNuevo
-        );
-
-        panel.add(
-                btnGuardar
-        );
-
-        panel.add(
-                btnActualizar
-        );
-
-        panel.add(
-                btnCambiarEstado
-        );
-
-        panel.add(
-                btnBuscar
-        );
-
-        panel.add(
-                btnLimpiar
-        );
-
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        panel.setOpaque(false);
+        panel.add(btnNuevo);
+        panel.add(btnGuardar);
+        panel.add(btnActualizar);
+        panel.add(btnCambiarEstado);
+        panel.add(btnBuscar);
+        panel.add(btnLimpiar);
         return panel;
     }
 
@@ -847,183 +360,54 @@ public class FrmUsuario extends JInternalFrame {
     // ESTILOS
     // =====================================================
 
-    private JLabel crearTituloSeccion(
-            String texto
-    ) {
-
-        JLabel label =
-                new JLabel(
-                        texto
-                );
-
-        label.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        14
-                )
-        );
-
-        label.setForeground(
-                COLOR_TITULO
-        );
-
+    private JLabel crearTituloSeccion(String texto) {
+        JLabel label = new JLabel(texto);
+        label.setFont(new Font("SansSerif", Font.BOLD, 14));
+        label.setForeground(COLOR_TITULO);
         return label;
     }
 
-    private JLabel crearLabel(
-            String texto
-    ) {
-
-        JLabel label =
-                new JLabel(
-                        texto
-                );
-
-        label.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        12
-                )
-        );
-
+    private JLabel crearLabel(String texto) {
+        JLabel label = new JLabel(texto);
+        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
         return label;
     }
 
-    private void agregarCampo(
-            JPanel panel,
-            GridBagConstraints gbc,
-            int columna,
-            int fila,
-            String texto,
-            JTextField campo
-    ) {
+    private void agregarCampo(JPanel panel, GridBagConstraints gbc, int columna, int fila, String texto, JTextField campo) {
+        gbc.gridx = columna;
+        gbc.gridy = fila;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        panel.add(crearLabel(texto), gbc);
 
-        gbc.gridx =
-                columna;
-
-        gbc.gridy =
-                fila;
-
-        gbc.gridwidth =
-                1;
-
-        gbc.weightx =
-                0;
-
-        panel.add(
-                crearLabel(
-                        texto
-                ),
-                gbc
-        );
-
-        gbc.gridx =
-                columna + 1;
-
-        gbc.weightx =
-                1;
-
-        campo.setPreferredSize(
-                new Dimension(
-                        190,
-                        30
-                )
-        );
-
-        panel.add(
-                campo,
-                gbc
-        );
+        gbc.gridx = columna + 1;
+        gbc.weightx = 1;
+        campo.setPreferredSize(new Dimension(190, 30));
+        panel.add(campo, gbc);
     }
 
-    private void agregarCampoPassword(
-            JPanel panel,
-            GridBagConstraints gbc,
-            int columna,
-            int fila,
-            String texto,
-            JPasswordField campo
-    ) {
+    private void agregarCampoPassword(JPanel panel, GridBagConstraints gbc, int columna, int fila, String texto, JPasswordField campo) {
+        gbc.gridx = columna;
+        gbc.gridy = fila;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        panel.add(crearLabel(texto), gbc);
 
-        gbc.gridx =
-                columna;
-
-        gbc.gridy =
-                fila;
-
-        gbc.gridwidth =
-                1;
-
-        gbc.weightx =
-                0;
-
-        panel.add(
-                crearLabel(
-                        texto
-                ),
-                gbc
-        );
-
-        gbc.gridx =
-                columna + 1;
-
-        gbc.weightx =
-                1;
-
-        campo.setPreferredSize(
-                new Dimension(
-                        190,
-                        30
-                )
-        );
-
-        panel.add(
-                campo,
-                gbc
-        );
+        gbc.gridx = columna + 1;
+        gbc.weightx = 1;
+        campo.setPreferredSize(new Dimension(190, 30));
+        panel.add(campo, gbc);
     }
 
-    private void aplicarEstiloCampoBloqueado(
-            JTextField campo
-    ) {
-
-        campo.setBackground(
-                COLOR_CAMPO_BLOQUEADO
-        );
-
-        campo.setForeground(
-                new Color(
-                        80,
-                        85,
-                        95
-                )
-        );
+    private void aplicarEstiloCampoBloqueado(JTextField campo) {
+        campo.setBackground(COLOR_CAMPO_BLOQUEADO);
+        campo.setForeground(new Color(80, 85, 95));
     }
 
-    private void configurarBoton(
-            JButton boton
-    ) {
-
-        boton.setPreferredSize(
-                new Dimension(
-                        140,
-                        34
-                )
-        );
-
-        boton.setFocusPainted(
-                false
-        );
-
-        boton.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        12
-                )
-        );
+    private void configurarBoton(JButton boton) {
+        boton.setPreferredSize(new Dimension(140, 34));
+        boton.setFocusPainted(false);
+        boton.setFont(new Font("SansSerif", Font.PLAIN, 12));
     }
 
     // =====================================================
@@ -1032,251 +416,75 @@ public class FrmUsuario extends JInternalFrame {
 
     private void configurarTabla() {
 
-        tablaUsuarios.setRowHeight(
-                30
-        );
+        tablaUsuarios.setRowHeight(30);
+        tablaUsuarios.setFillsViewportHeight(true);
+        tablaUsuarios.setGridColor(new Color(225, 228, 233));
+        tablaUsuarios.setShowHorizontalLines(true);
+        tablaUsuarios.setShowVerticalLines(false);
 
-        tablaUsuarios.setFillsViewportHeight(
-                true
-        );
+        JTableHeader encabezado = tablaUsuarios.getTableHeader();
+        encabezado.setFont(new Font("SansSerif", Font.BOLD, 12));
+        encabezado.setPreferredSize(new Dimension(encabezado.getPreferredSize().width, 32));
 
-        tablaUsuarios.setGridColor(
-                new Color(
-                        225,
-                        228,
-                        233
-                )
-        );
+        // SEMÁFORO ESTADO (columna 9)
+        tablaUsuarios.getColumnModel().getColumn(9).setCellRenderer(new EstadoUsuarioRenderer());
 
-        tablaUsuarios.setShowHorizontalLines(
-                true
-        );
-
-        tablaUsuarios.setShowVerticalLines(
-                false
-        );
-
-        JTableHeader encabezado =
-                tablaUsuarios
-                        .getTableHeader();
-
-        encabezado.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
-        );
-
-        encabezado.setPreferredSize(
-                new Dimension(
-                        encabezado
-                                .getPreferredSize()
-                                .width,
-                        32
-                )
-        );
-
-        // =================================================
-        // SEMÁFORO ESTADO
-        // columna 8
-        // =================================================
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(8)
-                .setCellRenderer(
-                        new EstadoUsuarioRenderer()
-                );
-
-        // =================================================
         // CENTRAR ALGUNAS COLUMNAS
-        // =================================================
+        DefaultTableCellRenderer centro = new DefaultTableCellRenderer();
+        centro.setHorizontalAlignment(SwingConstants.CENTER);
 
-        DefaultTableCellRenderer centro =
-                new DefaultTableCellRenderer();
-
-        centro.setHorizontalAlignment(
-                SwingConstants.CENTER
-        );
-
-        int[] columnasCentro = {
-                0,
-                1,
-                3,
-                6,
-                9
-        };
-
-        for (
-                int columna
-                : columnasCentro
-        ) {
-
-            tablaUsuarios
-                    .getColumnModel()
-                    .getColumn(
-                            columna
-                    )
-                    .setCellRenderer(
-                            centro
-                    );
+        int[] columnasCentro = {0, 1, 3, 6, 8, 10};
+        for (int columna : columnasCentro) {
+            tablaUsuarios.getColumnModel().getColumn(columna).setCellRenderer(centro);
         }
 
-        // =================================================
         // ANCHOS
-        // =================================================
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(0)
-                .setPreferredWidth(
-                        45
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(1)
-                .setPreferredWidth(
-                        90
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(2)
-                .setPreferredWidth(
-                        130
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(4)
-                .setPreferredWidth(
-                        120
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(5)
-                .setPreferredWidth(
-                        120
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(7)
-                .setPreferredWidth(
-                        170
-                );
-
-        tablaUsuarios
-                .getColumnModel()
-                .getColumn(8)
-                .setPreferredWidth(
-                        100
-                );
+        tablaUsuarios.getColumnModel().getColumn(0).setPreferredWidth(45);
+        tablaUsuarios.getColumnModel().getColumn(1).setPreferredWidth(90);
+        tablaUsuarios.getColumnModel().getColumn(2).setPreferredWidth(130);
+        tablaUsuarios.getColumnModel().getColumn(4).setPreferredWidth(120);
+        tablaUsuarios.getColumnModel().getColumn(5).setPreferredWidth(120);
+        tablaUsuarios.getColumnModel().getColumn(7).setPreferredWidth(170);
+        tablaUsuarios.getColumnModel().getColumn(8).setPreferredWidth(90);
+        tablaUsuarios.getColumnModel().getColumn(9).setPreferredWidth(100);
     }
 
     // =====================================================
     // RENDERER ESTADO
     // =====================================================
 
-    private class EstadoUsuarioRenderer
-            extends DefaultTableCellRenderer {
-
+    private class EstadoUsuarioRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(
-                JTable table,
-                Object value,
-                boolean isSelected,
-                boolean hasFocus,
-                int row,
-                int column
-        ) {
+                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
 
-            Component componente =
-                    super.getTableCellRendererComponent(
-                            table,
-                            value,
-                            isSelected,
-                            hasFocus,
-                            row,
-                            column
-                    );
+            Component componente = super.getTableCellRendererComponent(
+                    table, value, isSelected, hasFocus, row, column);
 
-            String estado =
-                    value == null
-                            ? ""
-                            : value
-                                    .toString()
-                                    .toUpperCase();
+            String estado = value == null ? "" : value.toString().toUpperCase();
 
-            setHorizontalAlignment(
-                    SwingConstants.CENTER
-            );
-
-            setFont(
-                    getFont()
-                            .deriveFont(
-                                    Font.BOLD
-                            )
-            );
-
-            setText(
-                    estado
-            );
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setFont(getFont().deriveFont(Font.BOLD));
+            setText(estado);
 
             if (isSelected) {
-
-                componente.setBackground(
-                        table
-                                .getSelectionBackground()
-                );
-
-                componente.setForeground(
-                        table
-                                .getSelectionForeground()
-                );
-
+                componente.setBackground(table.getSelectionBackground());
+                componente.setForeground(table.getSelectionForeground());
                 return componente;
             }
 
             switch (estado) {
-
                 case "ACTIVO":
-
-                    componente.setBackground(
-                            VERDE_FONDO
-                    );
-
-                    componente.setForeground(
-                            VERDE_TEXTO
-                    );
-
+                    componente.setBackground(VERDE_FONDO);
+                    componente.setForeground(VERDE_TEXTO);
                     break;
-
                 case "INACTIVO":
-
-                    componente.setBackground(
-                            ROJO_FONDO
-                    );
-
-                    componente.setForeground(
-                            ROJO_TEXTO
-                    );
-
+                    componente.setBackground(ROJO_FONDO);
+                    componente.setForeground(ROJO_TEXTO);
                     break;
-
                 default:
-
-                    componente.setBackground(
-                            Color.WHITE
-                    );
-
-                    componente.setForeground(
-                            Color.BLACK
-                    );
-
+                    componente.setBackground(Color.WHITE);
+                    componente.setForeground(Color.BLACK);
                     break;
             }
 
@@ -1289,42 +497,18 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void configurarEventos() {
+        btnNuevo.addActionListener(e -> limpiarFormulario());
+        btnGuardar.addActionListener(e -> guardarUsuario());
+        btnActualizar.addActionListener(e -> actualizarUsuario());
+        btnCambiarEstado.addActionListener(e -> cambiarEstadoUsuario());
+        btnBuscar.addActionListener(e -> buscarUsuario());
+        btnLimpiar.addActionListener(e -> limpiarFormulario());
 
-        btnNuevo.addActionListener(
-                e -> limpiarFormulario()
-        );
-
-        btnGuardar.addActionListener(
-                e -> guardarUsuario()
-        );
-
-        btnActualizar.addActionListener(
-                e -> actualizarUsuario()
-        );
-
-        btnCambiarEstado.addActionListener(
-                e -> cambiarEstadoUsuario()
-        );
-
-        btnBuscar.addActionListener(
-                e -> buscarUsuario()
-        );
-
-        btnLimpiar.addActionListener(
-                e -> limpiarFormulario()
-        );
-
-        tablaUsuarios
-                .getSelectionModel()
-                .addListSelectionListener(
-                        e -> {
-
-                            if (!e.getValueIsAdjusting()) {
-
-                                cargarUsuarioSeleccionado();
-                            }
-                        }
-                );
+        tablaUsuarios.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                cargarUsuarioSeleccionado();
+            }
+        });
     }
 
     // =====================================================
@@ -1332,35 +516,20 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void guardarUsuario() {
-
         if (!validarFormulario(true)) {
-
             return;
         }
 
-        Usuario usuario =
-                obtenerUsuarioFormulario();
-
-        boolean resultado =
-                usuarioDAO.insertar(
-                        usuario
-                );
+        Usuario usuario = obtenerUsuarioFormulario();
+        boolean resultado = usuarioDAO.insertar(usuario);
 
         if (resultado) {
-
             auditoriaServicio.registrar(
-                    usuarioAutenticado
-                            .getIdUsuario(),
+                    usuarioAutenticado.getIdUsuario(),
                     "REGISTRAR_USUARIO",
-                    "Registró al usuario "
-                            + usuario
-                                    .getUsuario()
-                            + " - "
-                            + usuario
-                                    .getNombres()
-                            + " "
-                            + usuario
-                                    .getApellidoPaterno()
+                    "Registró al usuario " + usuario.getUsuario()
+                            + " con rol " + usuario.getRol()
+                            + " - " + usuario.getNombres() + " " + usuario.getApellidoPaterno()
             );
 
             JOptionPane.showMessageDialog(
@@ -1371,16 +540,11 @@ public class FrmUsuario extends JInternalFrame {
             );
 
             cargarUsuarios();
-
             limpiarFormulario();
-
         } else {
-
             JOptionPane.showMessageDialog(
                     this,
-                    "No se pudo registrar el usuario.\n"
-                            + "Verifique que el nombre "
-                            + "de usuario no esté duplicado.",
+                    "No se pudo registrar el usuario.\nVerifique que el nombre de usuario no esté duplicado.",
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -1392,100 +556,53 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void actualizarUsuario() {
-
-        if (
-                txtIdUsuario
-                        .getText()
-                        .isBlank()
-        ) {
-
+        if (txtIdUsuario.getText().isBlank()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Seleccione un usuario "
-                            + "de la tabla.",
+                    "Seleccione un usuario de la tabla.",
                     "Usuario no seleccionado",
                     JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
         if (!validarFormulario(false)) {
-
             return;
         }
 
-        int idUsuario =
-                Integer.parseInt(
-                        txtIdUsuario
-                                .getText()
-                                .trim()
-                );
-
-        Usuario usuarioActual =
-                usuarioDAO.buscarPorId(
-                        idUsuario
-                );
+        int idUsuario = Integer.parseInt(txtIdUsuario.getText().trim());
+        Usuario usuarioActual = usuarioDAO.buscarPorId(idUsuario);
 
         if (usuarioActual == null) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "El usuario ya no existe.",
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
-
             cargarUsuarios();
-
             limpiarFormulario();
-
             return;
         }
 
-        Usuario usuario =
-                obtenerUsuarioFormulario();
+        Usuario usuario = obtenerUsuarioFormulario();
+        usuario.setIdUsuario(idUsuario);
 
-        usuario.setIdUsuario(
-                idUsuario
-        );
-
-        // Si no escribe nueva contraseña,
-        // se conserva la existente.
-        String nuevaContrasena =
-                new String(
-                        txtContrasena
-                                .getPassword()
-                ).trim();
-
+        String nuevaContrasena = new String(txtContrasena.getPassword()).trim();
         if (nuevaContrasena.isBlank()) {
-
-            usuario.setContrasena(
-                    usuarioActual
-                            .getContrasena()
-            );
+            usuario.setContrasena(usuarioActual.getContrasena());
         }
 
-        usuario.setFechaRegistro(
-                usuarioActual
-                        .getFechaRegistro()
-        );
+        usuario.setFechaRegistro(usuarioActual.getFechaRegistro());
 
-        boolean resultado =
-                usuarioDAO.actualizar(
-                        usuario
-                );
+        boolean resultado = usuarioDAO.actualizar(usuario);
 
         if (resultado) {
-
             auditoriaServicio.registrar(
-                    usuarioAutenticado
-                            .getIdUsuario(),
+                    usuarioAutenticado.getIdUsuario(),
                     "ACTUALIZAR_USUARIO",
-                    "Actualizó los datos "
-                            + "del usuario "
-                            + usuario
-                                    .getUsuario()
+                    "Actualizó los datos del usuario " + usuario.getUsuario()
+                            + " (rol: " + usuario.getRol() + ")"
             );
 
             JOptionPane.showMessageDialog(
@@ -1496,15 +613,11 @@ public class FrmUsuario extends JInternalFrame {
             );
 
             cargarUsuarios();
-
             limpiarFormulario();
-
         } else {
-
             JOptionPane.showMessageDialog(
                     this,
-                    "No se pudo actualizar "
-                            + "el usuario.",
+                    "No se pudo actualizar el usuario.",
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -1516,114 +629,63 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void cambiarEstadoUsuario() {
-
-        if (
-                txtIdUsuario
-                        .getText()
-                        .isBlank()
-        ) {
-
+        if (txtIdUsuario.getText().isBlank()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Seleccione un usuario "
-                            + "de la tabla.",
+                    "Seleccione un usuario de la tabla.",
                     "Usuario no seleccionado",
                     JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
-        int idUsuario =
-                Integer.parseInt(
-                        txtIdUsuario
-                                .getText()
-                                .trim()
-                );
-
-        Usuario usuario =
-                usuarioDAO.buscarPorId(
-                        idUsuario
-                );
+        int idUsuario = Integer.parseInt(txtIdUsuario.getText().trim());
+        Usuario usuario = usuarioDAO.buscarPorId(idUsuario);
 
         if (usuario == null) {
-
             return;
         }
 
-        boolean nuevoEstado =
-                !usuario.isEstado();
+        boolean nuevoEstado = !usuario.isEstado();
+        String mensaje = nuevoEstado
+                ? "¿Desea activar este usuario?"
+                : "¿Desea inactivar este usuario?";
 
-        String mensaje =
-                nuevoEstado
-                        ? "¿Desea activar este usuario?"
-                        : "¿Desea inactivar este usuario?";
-
-        int respuesta =
-                JOptionPane.showConfirmDialog(
-                        this,
-                        mensaje,
-                        "Confirmar cambio",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.QUESTION_MESSAGE
-                );
-
-        if (
-                respuesta
-                        != JOptionPane.YES_OPTION
-        ) {
-
-            return;
-        }
-
-        usuario.setEstado(
-                nuevoEstado
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                mensaje,
+                "Confirmar cambio",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
         );
 
-        boolean resultado =
-                usuarioDAO.actualizar(
-                        usuario
-                );
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        usuario.setEstado(nuevoEstado);
+        boolean resultado = usuarioDAO.actualizar(usuario);
 
         if (resultado) {
-
             auditoriaServicio.registrar(
-                    usuarioAutenticado
-                            .getIdUsuario(),
-
-                    nuevoEstado
-                            ? "ACTIVAR_USUARIO"
-                            : "INACTIVAR_USUARIO",
-
-                    (
-                            nuevoEstado
-                                    ? "Activó"
-                                    : "Inactivó"
-                    )
-                            + " al usuario "
-                            + usuario
-                                    .getUsuario()
+                    usuarioAutenticado.getIdUsuario(),
+                    nuevoEstado ? "ACTIVAR_USUARIO" : "INACTIVAR_USUARIO",
+                    (nuevoEstado ? "Activó" : "Inactivó") + " al usuario " + usuario.getUsuario()
             );
 
             JOptionPane.showMessageDialog(
                     this,
-                    nuevoEstado
-                            ? "Usuario activado correctamente."
-                            : "Usuario inactivado correctamente.",
+                    nuevoEstado ? "Usuario activado correctamente." : "Usuario inactivado correctamente.",
                     "Estado actualizado",
                     JOptionPane.INFORMATION_MESSAGE
             );
 
             cargarUsuarios();
-
             limpiarFormulario();
-
         } else {
-
             JOptionPane.showMessageDialog(
                     this,
-                    "No se pudo cambiar "
-                            + "el estado del usuario.",
+                    "No se pudo cambiar el estado del usuario.",
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -1635,52 +697,28 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void buscarUsuario() {
+        String nombreUsuario = JOptionPane.showInputDialog(
+                this,
+                "Ingrese el nombre de usuario:",
+                "Buscar usuario",
+                JOptionPane.QUESTION_MESSAGE
+        );
 
-        String nombreUsuario =
-                JOptionPane.showInputDialog(
-                        this,
-                        "Ingrese el nombre de usuario:",
-                        "Buscar usuario",
-                        JOptionPane.QUESTION_MESSAGE
-                );
-
-        if (
-                nombreUsuario == null
-                || nombreUsuario.isBlank()
-        ) {
-
+        if (nombreUsuario == null || nombreUsuario.isBlank()) {
             return;
         }
 
-        for (
-                Usuario usuario
-                : usuarioDAO.listar()
-        ) {
-
-            if (
-                    usuario
-                            .getUsuario()
-                            .equalsIgnoreCase(
-                                    nombreUsuario.trim()
-                            )
-            ) {
-
-                cargarUsuarioEnFormulario(
-                        usuario
-                );
-
-                seleccionarFila(
-                        usuario.getIdUsuario()
-                );
-
+        for (Usuario usuario : usuarioDAO.listar()) {
+            if (usuario.getUsuario().equalsIgnoreCase(nombreUsuario.trim())) {
+                cargarUsuarioEnFormulario(usuario);
+                seleccionarFila(usuario.getIdUsuario());
                 return;
             }
         }
 
         JOptionPane.showMessageDialog(
                 this,
-                "No se encontró un usuario "
-                        + "con ese nombre.",
+                "No se encontró un usuario con ese nombre.",
                 "Sin resultados",
                 JOptionPane.INFORMATION_MESSAGE
         );
@@ -1690,106 +728,54 @@ public class FrmUsuario extends JInternalFrame {
     // VALIDAR
     // =====================================================
 
-    private boolean validarFormulario(
-            boolean contrasenaObligatoria
-    ) {
-
-        if (
-                txtUsuario
-                        .getText()
-                        .isBlank()
-                || txtNombres
-                        .getText()
-                        .isBlank()
-                || txtCi
-                        .getText()
-                        .isBlank()
-                || txtApellidoPaterno
-                        .getText()
-                        .isBlank()
-        ) {
+    private boolean validarFormulario(boolean contrasenaObligatoria) {
+        if (txtUsuario.getText().isBlank()
+                || txtNombres.getText().isBlank()
+                || txtCi.getText().isBlank()
+                || txtApellidoPaterno.getText().isBlank()) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Usuario, nombres, C.I. "
-                            + "y apellido paterno "
-                            + "son obligatorios.",
+                    "Usuario, nombres, C.I. y apellido paterno son obligatorios.",
                     "Campos obligatorios",
                     JOptionPane.WARNING_MESSAGE
             );
-
             return false;
         }
 
-        String ci =
-                txtCi
-                        .getText()
-                        .trim();
-
-        if (
-                !ci.matches(
-                        "[A-Za-z0-9.-]+"
-                )
-        ) {
-
+        String ci = txtCi.getText().trim();
+        if (!ci.matches("[A-Za-z0-9.-]+")) {
             JOptionPane.showMessageDialog(
                     this,
-                    "El C.I. contiene "
-                            + "caracteres no válidos.",
+                    "El C.I. contiene caracteres no válidos.",
                     "Dato incorrecto",
                     JOptionPane.WARNING_MESSAGE
             );
-
             txtCi.requestFocus();
-
             return false;
         }
 
-        String contrasena =
-                new String(
-                        txtContrasena
-                                .getPassword()
-                );
-
-        if (
-                contrasenaObligatoria
-                && contrasena.isBlank()
-        ) {
-
+        String contrasena = new String(txtContrasena.getPassword());
+        if (contrasenaObligatoria && contrasena.isBlank()) {
             JOptionPane.showMessageDialog(
                     this,
                     "La contraseña es obligatoria.",
                     "Campo obligatorio",
                     JOptionPane.WARNING_MESSAGE
             );
-
             txtContrasena.requestFocus();
-
             return false;
         }
 
-        String correo =
-                txtCorreo
-                        .getText()
-                        .trim();
-
-        if (
-                !correo.isBlank()
-                && !correo.matches(
-                        "^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$"
-                )
-        ) {
-
+        String correo = txtCorreo.getText().trim();
+        if (!correo.isBlank() && !correo.matches("^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$")) {
             JOptionPane.showMessageDialog(
                     this,
-                    "El correo electrónico "
-                            + "no es válido.",
+                    "El correo electrónico no es válido.",
                     "Dato incorrecto",
                     JOptionPane.WARNING_MESSAGE
             );
-
             txtCorreo.requestFocus();
-
             return false;
         }
 
@@ -1801,131 +787,44 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private Usuario obtenerUsuarioFormulario() {
-
-        Usuario usuario =
-                new Usuario();
-
-        usuario.setUsuario(
-                txtUsuario
-                        .getText()
-                        .trim()
-        );
-
-        usuario.setContrasena(
-                new String(
-                        txtContrasena
-                                .getPassword()
-                )
-        );
-
-        usuario.setNombres(
-                txtNombres
-                        .getText()
-                        .trim()
-        );
-
-        usuario.setCi(
-                txtCi
-                        .getText()
-                        .trim()
-        );
-
-        usuario.setApellidoPaterno(
-                txtApellidoPaterno
-                        .getText()
-                        .trim()
-        );
-
-        usuario.setApellidoMaterno(
-                convertirVacioEnNull(
-                        txtApellidoMaterno
-                                .getText()
-                )
-        );
-
-        usuario.setTelefono(
-                convertirVacioEnNull(
-                        txtTelefono
-                                .getText()
-                )
-        );
-
-        usuario.setCorreo(
-                convertirVacioEnNull(
-                        txtCorreo
-                                .getText()
-                )
-        );
-
-        usuario.setEstado(
-                chkEstado
-                        .isSelected()
-        );
-
-        usuario.setFechaRegistro(
-                LocalDate.now()
-        );
-
+        Usuario usuario = new Usuario();
+        usuario.setUsuario(txtUsuario.getText().trim());
+        usuario.setContrasena(new String(txtContrasena.getPassword()));
+        usuario.setNombres(txtNombres.getText().trim());
+        usuario.setCi(txtCi.getText().trim());
+        usuario.setApellidoPaterno(txtApellidoPaterno.getText().trim());
+        usuario.setApellidoMaterno(convertirVacioEnNull(txtApellidoMaterno.getText()));
+        usuario.setTelefono(convertirVacioEnNull(txtTelefono.getText()));
+        usuario.setCorreo(convertirVacioEnNull(txtCorreo.getText()));
+        usuario.setRol((String) cmbRol.getSelectedItem());
+        usuario.setEstado(chkEstado.isSelected());
+        usuario.setFechaRegistro(LocalDate.now());
         return usuario;
     }
 
     // =====================================================
-    // CARGAR USUARIOS
-    // ÚLTIMO → PRIMERO
+    // CARGAR USUARIOS (ÚLTIMO → PRIMERO)
     // =====================================================
 
     private void cargarUsuarios() {
+        modeloTabla.setRowCount(0);
+        List<Usuario> usuarios = usuarioDAO.listar();
 
-        modeloTabla.setRowCount(
-                0
-        );
-
-        List<Usuario> usuarios =
-                usuarioDAO.listar();
-
-        for (
-                int i = usuarios.size() - 1;
-                i >= 0;
-                i--
-        ) {
-
-            Usuario usuario =
-                    usuarios.get(i);
-
-            modeloTabla.addRow(
-                    new Object[]{
-                            usuario
-                                    .getIdUsuario(),
-
-                            usuario
-                                    .getUsuario(),
-
-                            usuario
-                                    .getNombres(),
-
-                            usuario
-                                    .getCi(),
-
-                            usuario
-                                    .getApellidoPaterno(),
-
-                            usuario
-                                    .getApellidoMaterno(),
-
-                            usuario
-                                    .getTelefono(),
-
-                            usuario
-                                    .getCorreo(),
-
-                            usuario.isEstado()
-                                    ? "ACTIVO"
-                                    : "INACTIVO",
-
-                            usuario
-                                    .getFechaRegistro()
-                    }
-            );
+        for (int i = usuarios.size() - 1; i >= 0; i--) {
+            Usuario usuario = usuarios.get(i);
+            modeloTabla.addRow(new Object[]{
+                    usuario.getIdUsuario(),
+                    usuario.getUsuario(),
+                    usuario.getNombres(),
+                    usuario.getCi(),
+                    usuario.getApellidoPaterno(),
+                    usuario.getApellidoMaterno(),
+                    usuario.getTelefono(),
+                    usuario.getCorreo(),
+                    usuario.getRol(),
+                    usuario.isEstado() ? "ACTIVO" : "INACTIVO",
+                    usuario.getFechaRegistro()
+            });
         }
     }
 
@@ -1934,44 +833,18 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void cargarUsuarioSeleccionado() {
-
-        int filaVista =
-                tablaUsuarios
-                        .getSelectedRow();
-
+        int filaVista = tablaUsuarios.getSelectedRow();
         if (filaVista < 0) {
-
             actualizarEstadoBotones();
-
             return;
         }
 
-        int filaModelo =
-                tablaUsuarios
-                        .convertRowIndexToModel(
-                                filaVista
-                        );
-
-        int idUsuario =
-                Integer.parseInt(
-                        modeloTabla
-                                .getValueAt(
-                                        filaModelo,
-                                        0
-                                )
-                                .toString()
-                );
-
-        Usuario usuario =
-                usuarioDAO.buscarPorId(
-                        idUsuario
-                );
+        int filaModelo = tablaUsuarios.convertRowIndexToModel(filaVista);
+        int idUsuario = Integer.parseInt(modeloTabla.getValueAt(filaModelo, 0).toString());
+        Usuario usuario = usuarioDAO.buscarPorId(idUsuario);
 
         if (usuario != null) {
-
-            cargarUsuarioEnFormulario(
-                    usuario
-            );
+            cargarUsuarioEnFormulario(usuario);
         }
     }
 
@@ -1979,69 +852,20 @@ public class FrmUsuario extends JInternalFrame {
     // CARGAR EN FORMULARIO
     // =====================================================
 
-    private void cargarUsuarioEnFormulario(
-            Usuario usuario
-    ) {
-
-        txtIdUsuario.setText(
-                String.valueOf(
-                        usuario.getIdUsuario()
-                )
-        );
-
-        txtUsuario.setText(
-                valorSeguro(
-                        usuario.getUsuario()
-                )
-        );
-
-        /*
-         * No mostramos la contraseña almacenada.
-         * Si el campo queda vacío al actualizar,
-         * se conservará la contraseña actual.
-         */
+    private void cargarUsuarioEnFormulario(Usuario usuario) {
+        txtIdUsuario.setText(String.valueOf(usuario.getIdUsuario()));
+        txtUsuario.setText(valorSeguro(usuario.getUsuario()));
         txtContrasena.setText("");
-
-        txtNombres.setText(
-                valorSeguro(
-                        usuario.getNombres()
-                )
+        txtNombres.setText(valorSeguro(usuario.getNombres()));
+        txtCi.setText(valorSeguro(usuario.getCi()));
+        txtApellidoPaterno.setText(valorSeguro(usuario.getApellidoPaterno()));
+        txtApellidoMaterno.setText(valorSeguro(usuario.getApellidoMaterno()));
+        txtTelefono.setText(valorSeguro(usuario.getTelefono()));
+        txtCorreo.setText(valorSeguro(usuario.getCorreo()));
+        cmbRol.setSelectedItem(
+                usuario.getRol() != null ? usuario.getRol().toUpperCase() : Constantes.ROL_EMPLEADO
         );
-
-        txtCi.setText(
-                valorSeguro(
-                        usuario.getCi()
-                )
-        );
-
-        txtApellidoPaterno.setText(
-                valorSeguro(
-                        usuario.getApellidoPaterno()
-                )
-        );
-
-        txtApellidoMaterno.setText(
-                valorSeguro(
-                        usuario.getApellidoMaterno()
-                )
-        );
-
-        txtTelefono.setText(
-                valorSeguro(
-                        usuario.getTelefono()
-                )
-        );
-
-        txtCorreo.setText(
-                valorSeguro(
-                        usuario.getCorreo()
-                )
-        );
-
-        chkEstado.setSelected(
-                usuario.isEstado()
-        );
-
+        chkEstado.setSelected(usuario.isEstado());
         actualizarEstadoBotones();
     }
 
@@ -2049,53 +873,13 @@ public class FrmUsuario extends JInternalFrame {
     // SELECCIONAR FILA
     // =====================================================
 
-    private void seleccionarFila(
-            int idUsuario
-    ) {
-
-        for (
-                int fila = 0;
-                fila < modeloTabla
-                        .getRowCount();
-                fila++
-        ) {
-
-            int idTabla =
-                    Integer.parseInt(
-                            modeloTabla
-                                    .getValueAt(
-                                            fila,
-                                            0
-                                    )
-                                    .toString()
-                    );
-
-            if (
-                    idTabla == idUsuario
-            ) {
-
-                int filaVista =
-                        tablaUsuarios
-                                .convertRowIndexToView(
-                                        fila
-                                );
-
-                tablaUsuarios
-                        .setRowSelectionInterval(
-                                filaVista,
-                                filaVista
-                        );
-
-                tablaUsuarios
-                        .scrollRectToVisible(
-                                tablaUsuarios
-                                        .getCellRect(
-                                                filaVista,
-                                                0,
-                                                true
-                                        )
-                        );
-
+    private void seleccionarFila(int idUsuario) {
+        for (int fila = 0; fila < modeloTabla.getRowCount(); fila++) {
+            int idTabla = Integer.parseInt(modeloTabla.getValueAt(fila, 0).toString());
+            if (idTabla == idUsuario) {
+                int filaVista = tablaUsuarios.convertRowIndexToView(fila);
+                tablaUsuarios.setRowSelectionInterval(filaVista, filaVista);
+                tablaUsuarios.scrollRectToVisible(tablaUsuarios.getCellRect(filaVista, 0, true));
                 break;
             }
         }
@@ -2106,33 +890,19 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void limpiarFormulario() {
-
         txtIdUsuario.setText("");
-
         txtUsuario.setText("");
-
         txtContrasena.setText("");
-
         txtNombres.setText("");
-
         txtCi.setText("");
-
         txtApellidoPaterno.setText("");
-
         txtApellidoMaterno.setText("");
-
         txtTelefono.setText("");
-
         txtCorreo.setText("");
-
-        chkEstado.setSelected(
-                true
-        );
-
+        cmbRol.setSelectedItem(Constantes.ROL_EMPLEADO);
+        chkEstado.setSelected(true);
         tablaUsuarios.clearSelection();
-
         actualizarEstadoBotones();
-
         txtUsuario.requestFocus();
     }
 
@@ -2140,28 +910,15 @@ public class FrmUsuario extends JInternalFrame {
     // UTILIDADES
     // =====================================================
 
-    private String convertirVacioEnNull(
-            String valor
-    ) {
-
-        if (
-                valor == null
-                || valor.trim().isBlank()
-        ) {
-
+    private String convertirVacioEnNull(String valor) {
+        if (valor == null || valor.trim().isBlank()) {
             return null;
         }
-
         return valor.trim();
     }
 
-    private String valorSeguro(
-            String valor
-    ) {
-
-        return valor == null
-                ? ""
-                : valor;
+    private String valorSeguro(String valor) {
+        return valor == null ? "" : valor;
     }
 
     // =====================================================
@@ -2169,22 +926,9 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void actualizarEstadoBotones() {
-
-        boolean seleccionado =
-                !txtIdUsuario
-                        .getText()
-                        .isBlank();
-
-        btnGuardar.setEnabled(
-                !seleccionado
-        );
-
-        btnActualizar.setEnabled(
-                seleccionado
-        );
-
-        btnCambiarEstado.setEnabled(
-                seleccionado
-        );
+        boolean seleccionado = !txtIdUsuario.getText().isBlank();
+        btnGuardar.setEnabled(!seleccionado);
+        btnActualizar.setEnabled(seleccionado);
+        btnCambiarEstado.setEnabled(seleccionado);
     }
 }

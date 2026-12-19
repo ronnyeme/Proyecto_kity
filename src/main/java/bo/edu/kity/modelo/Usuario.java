@@ -1,49 +1,74 @@
 package bo.edu.kity.modelo;
 
+import bo.edu.kity.util.Constantes;
 import java.time.LocalDate;
 
 public class Usuario {
-    
+
     private int idUsuario;
-private String usuario;
-private String contrasena;
-private String nombres;
-private String ci;
-private String apellidoPaterno;
-private String apellidoMaterno;
-private String telefono;
-private String correo;
-private boolean estado;
-private LocalDate fechaRegistro;
+    private String usuario;
+    private String contrasena;
+    private String nombres;
+    private String ci;
+    private String apellidoPaterno;
+    private String apellidoMaterno;
+    private String telefono;
+    private String correo;
+    private String rol;
+    private boolean estado;
+    private LocalDate fechaRegistro;
 
-public Usuario() {
-}
-public Usuario(
-        int idUsuario,
-        String usuario,
-        String contrasena,
-        String nombres,
-        String ci,
-        String apellidoPaterno,
-        String apellidoMaterno,
-        String telefono,
-        String correo,
-        boolean estado,
-        LocalDate fechaRegistro
-) {
+    public Usuario() {
+        this.rol = Constantes.ROL_EMPLEADO;
+    }
 
-    this.idUsuario = idUsuario;
-    this.usuario = usuario;
-    this.contrasena = contrasena;
-    this.nombres = nombres;
-    this.ci = ci;
-    this.apellidoPaterno = apellidoPaterno;
-    this.apellidoMaterno = apellidoMaterno;
-    this.telefono = telefono;
-    this.correo = correo;
-    this.estado = estado;
-    this.fechaRegistro = fechaRegistro;
-}
+    // Constructor original (mantiene compatibilidad con código existente)
+    public Usuario(
+            int idUsuario,
+            String usuario,
+            String contrasena,
+            String nombres,
+            String ci,
+            String apellidoPaterno,
+            String apellidoMaterno,
+            String telefono,
+            String correo,
+            boolean estado,
+            LocalDate fechaRegistro
+    ) {
+        this(idUsuario, usuario, contrasena, nombres, ci,
+                apellidoPaterno, apellidoMaterno, telefono, correo,
+                Constantes.ROL_EMPLEADO, estado, fechaRegistro);
+    }
+
+    // Constructor completo con rol
+    public Usuario(
+            int idUsuario,
+            String usuario,
+            String contrasena,
+            String nombres,
+            String ci,
+            String apellidoPaterno,
+            String apellidoMaterno,
+            String telefono,
+            String correo,
+            String rol,
+            boolean estado,
+            LocalDate fechaRegistro
+    ) {
+        this.idUsuario = idUsuario;
+        this.usuario = usuario;
+        this.contrasena = contrasena;
+        this.nombres = nombres;
+        this.ci = ci;
+        this.apellidoPaterno = apellidoPaterno;
+        this.apellidoMaterno = apellidoMaterno;
+        this.telefono = telefono;
+        this.correo = correo;
+        this.rol = (rol != null && !rol.isBlank()) ? rol.trim().toUpperCase() : Constantes.ROL_EMPLEADO;
+        this.estado = estado;
+        this.fechaRegistro = fechaRegistro;
+    }
 
     public int getIdUsuario() {
         return idUsuario;
@@ -75,6 +100,14 @@ public Usuario(
 
     public void setNombres(String nombres) {
         this.nombres = nombres;
+    }
+
+    public String getCi() {
+        return ci;
+    }
+
+    public void setCi(String ci) {
+        this.ci = ci;
     }
 
     public String getApellidoPaterno() {
@@ -109,16 +142,18 @@ public Usuario(
         this.correo = correo;
     }
 
+    public String getRol() {
+        return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = (rol != null && !rol.isBlank()) ? rol.trim().toUpperCase() : Constantes.ROL_EMPLEADO;
+    }
+
     public boolean isEstado() {
         return estado;
     }
-public String getCi() {
-    return ci;
-}
 
-public void setCi(String ci) {
-    this.ci = ci;
-}
     public void setEstado(boolean estado) {
         this.estado = estado;
     }
@@ -131,41 +166,40 @@ public void setCi(String ci) {
         this.fechaRegistro = fechaRegistro;
     }
 
-    public boolean autenticar() {
-    return estado;
-}
-public void cambiarContrasena(String nuevaContrasena) {
-    this.contrasena = nuevaContrasena;
-}
-// Método del modelo
-public String obtenerNombreCompleto() {
-
-    String nombreCompleto =
-            nombres + " " + apellidoPaterno;
-
-    if (apellidoMaterno != null
-            && !apellidoMaterno.isBlank()) {
-
-        nombreCompleto +=
-                " " + apellidoMaterno;
+    public boolean esAdmin() {
+        return Constantes.ROL_ADMIN.equalsIgnoreCase(this.rol);
     }
 
-    return nombreCompleto;
-}
-@Override
-public String toString() {
+    public boolean autenticar() {
+        return estado;
+    }
 
-    return "Usuario{" +
-            "idUsuario=" + idUsuario +
-            ", usuario='" + usuario + '\'' +
-            ", nombres='" + nombres + '\'' +
-            ", ci='" + ci + '\'' +
-            ", apellidoPaterno='" + apellidoPaterno + '\'' +
-            ", apellidoMaterno='" + apellidoMaterno + '\'' +
-            ", telefono='" + telefono + '\'' +
-            ", correo='" + correo + '\'' +
-            ", estado=" + estado +
-            ", fechaRegistro=" + fechaRegistro +
-            '}';
-}
+    public void cambiarContrasena(String nuevaContrasena) {
+        this.contrasena = nuevaContrasena;
+    }
+
+    public String obtenerNombreCompleto() {
+        String nombreCompleto = nombres + " " + apellidoPaterno;
+        if (apellidoMaterno != null && !apellidoMaterno.isBlank()) {
+            nombreCompleto += " " + apellidoMaterno;
+        }
+        return nombreCompleto;
+    }
+
+    @Override
+    public String toString() {
+        return "Usuario{" +
+                "idUsuario=" + idUsuario +
+                ", usuario='" + usuario + '\'' +
+                ", nombres='" + nombres + '\'' +
+                ", ci='" + ci + '\'' +
+                ", apellidoPaterno='" + apellidoPaterno + '\'' +
+                ", apellidoMaterno='" + apellidoMaterno + '\'' +
+                ", telefono='" + telefono + '\'' +
+                ", correo='" + correo + '\'' +
+                ", rol='" + rol + '\'' +
+                ", estado=" + estado +
+                ", fechaRegistro=" + fechaRegistro +
+                '}';
+    }
 }
