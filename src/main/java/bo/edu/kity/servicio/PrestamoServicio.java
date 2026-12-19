@@ -154,8 +154,7 @@ public class PrestamoServicio {
 
                 double interesInicial =
                         prestamo.getSaldoPendiente()
-                                - prestamo.getTasaInteres()
-                                / 100.0;
+                                * (prestamo.getTasaInteres() / 100.0);
 
                 interesInicial =
                         redondear(
