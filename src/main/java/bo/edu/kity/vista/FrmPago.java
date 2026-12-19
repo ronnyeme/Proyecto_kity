@@ -1080,14 +1080,14 @@ public class FrmPago extends JInternalFrame {
                     "ACTIVO".equalsIgnoreCase(
                             estado
                     )
-                    ||
-                    "VENCIDO".equalsIgnoreCase(
-                            estado
-                    );
+                            ||
+                            "VENCIDO".equalsIgnoreCase(
+                                    estado
+                            );
 
             if (
                     puedePagar
-                    && prestamo
+                            && prestamo
                             .getSaldoPendiente()
                             > 0
             ) {
@@ -1097,7 +1097,7 @@ public class FrmPago extends JInternalFrame {
                                 prestamo
                                         .getSaldoPendiente()
                                         + prestamo
-                                                .getInteresPendiente()
+                                        .getInteresPendiente()
                         );
 
                 cmbPrestamo.addItem(
@@ -1426,11 +1426,11 @@ public class FrmPago extends JInternalFrame {
                         prestamoSeleccionado
                                 .getEstado()
                 )
-                ||
-                "VENCIDO".equalsIgnoreCase(
-                        prestamoSeleccionado
-                                .getEstado()
-                );
+                        ||
+                        "VENCIDO".equalsIgnoreCase(
+                                prestamoSeleccionado
+                                        .getEstado()
+                        );
 
         if (!estadoPermitido) {
 
@@ -1440,7 +1440,7 @@ public class FrmPago extends JInternalFrame {
                             + "recibir pagos.\n"
                             + "Estado actual: "
                             + prestamoSeleccionado
-                                    .getEstado(),
+                            .getEstado(),
                     "Pago no permitido",
                     JOptionPane.WARNING_MESSAGE
             );
@@ -1469,10 +1469,10 @@ public class FrmPago extends JInternalFrame {
                 txtNumeroRecibo
                         .getText()
                         .isBlank()
-                || txtMontoPago
+                        || txtMontoPago
                         .getText()
                         .isBlank()
-                || txtFechaPago
+                        || txtFechaPago
                         .getText()
                         .isBlank()
         ) {
@@ -1494,7 +1494,7 @@ public class FrmPago extends JInternalFrame {
                 txtSaldoRestante
                         .getText()
                         .isBlank()
-                || txtTipoPago
+                        || txtTipoPago
                         .getText()
                         .isBlank()
         ) {
@@ -1556,7 +1556,7 @@ public class FrmPago extends JInternalFrame {
 
         if (
                 interesPendiente > 0
-                && Math.abs(
+                        && Math.abs(
                         montoPago
                                 - interesPendiente
                 ) < 0.01
@@ -1629,16 +1629,83 @@ public class FrmPago extends JInternalFrame {
         );
 
         // =================================================
+        // CONTRATO VENCIDO: CANCELACIÓN TOTAL SIN RENOVACIÓN
+        // =================================================
+
+        boolean esVencido =
+                "VENCIDO".equalsIgnoreCase(
+                        prestamoSeleccionado.getEstado()
+                );
+
+        if (esVencido) {
+
+            if (Math.abs(montoPago - saldoAnterior) >= 0.01) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "El contrato se encuentra VENCIDO.\n\n"
+                                + "Para cancelar sin realizar una renovación,\n"
+                                + "debe ingresar el PAGO TOTAL exacto: Bs. "
+                                + saldoAnterior,
+                        "Pago total requerido",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                txtMontoPago.setText(
+                        String.valueOf(saldoAnterior)
+                );
+
+                txtMontoPago.requestFocus();
+
+                return;
+            }
+
+            if (observaciones.isBlank()) {
+
+                String motivo = JOptionPane.showInputDialog(
+                        this,
+                        "El contrato está VENCIDO y se liquidará sin renovación.\n"
+                                + "Ingrese el motivo (ej. Oficina cerrada en fecha de vencimiento):",
+                        "Motivo obligatorio",
+                        JOptionPane.QUESTION_MESSAGE
+                );
+
+                if (motivo == null || motivo.trim().isBlank()) {
+                    return;
+                }
+
+                observaciones = motivo.trim();
+
+                txtObservaciones.setText(observaciones);
+
+                pago.setObservaciones(observaciones);
+            }
+        }
+
+        // =================================================
         // CONFIRMAR
         // =================================================
+
+        String tituloConfirmacion =
+                esVencido
+                        ? "Confirmar cancelación total sin renovación"
+                        : "Confirmar pago";
+
+        String mensajeConfirmacion =
+                esVencido
+                        ? "¿Registrar la CANCELACIÓN TOTAL de Bs. "
+                        + montoPago
+                        + " para el contrato VENCIDO sin generar renovación?\n\nMotivo: "
+                        + observaciones
+                        : "¿Registrar el pago de Bs. "
+                        + montoPago
+                        + "?";
 
         int respuesta =
                 JOptionPane.showConfirmDialog(
                         this,
-                        "¿Registrar el pago de Bs. "
-                                + montoPago
-                                + "?",
-                        "Confirmar pago",
+                        mensajeConfirmacion,
+                        tituloConfirmacion,
                         JOptionPane.YES_NO_OPTION,
                         JOptionPane.QUESTION_MESSAGE
                 );
@@ -1767,7 +1834,7 @@ public class FrmPago extends JInternalFrame {
 
                 if (
                         !creada
-                        && !carpeta.exists()
+                                && !carpeta.exists()
                 ) {
 
                     return false;
@@ -1819,7 +1886,7 @@ public class FrmPago extends JInternalFrame {
 
         if (
                 numeroRecibo != null
-                && !numeroRecibo.isBlank()
+                        && !numeroRecibo.isBlank()
         ) {
 
             txtNumeroRecibo.setText(
