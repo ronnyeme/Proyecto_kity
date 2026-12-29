@@ -8,6 +8,8 @@ import java.awt.GridLayout;
 import java.text.DecimalFormat;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
@@ -17,61 +19,43 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 import bo.edu.kity.dao.DashboardDAO;
+import bo.edu.kity.dao.PrestamoDAO;
+import bo.edu.kity.util.EstiloUI;
 
 public class FrmDashboard extends JInternalFrame {
 
     // =====================================================
-    // COLORES GENERALES
+    // COLORES GENERALES (UNIFICADOS CON EstiloUI)
     // =====================================================
 
-    private static final Color COLOR_FONDO =
-            new Color(245, 247, 250);
-
-    private static final Color COLOR_PANEL =
-            Color.WHITE;
-
-    private static final Color COLOR_TITULO =
-            new Color(35, 45, 65);
-
-    private static final Color COLOR_SUBTITULO =
-            new Color(90, 100, 115);
-
-    private static final Color COLOR_BORDE =
-            new Color(215, 220, 228);
+    private static final Color COLOR_FONDO = EstiloUI.FONDO;
+    private static final Color COLOR_PANEL = EstiloUI.PANEL;
+    private static final Color COLOR_TITULO = EstiloUI.TEXTO_TITULO;
+    private static final Color COLOR_SUBTITULO = EstiloUI.TEXTO_SUBTITULO;
+    private static final Color COLOR_BORDE = EstiloUI.BORDE;
 
     // =====================================================
     // COLORES DE TARJETAS
     // =====================================================
 
-    private static final Color VERDE_FONDO =
-            new Color(224, 242, 230);
+    private static final Color VERDE_FONDO = new Color(224, 242, 230);
+    private static final Color VERDE_TEXTO = new Color(30, 110, 65);
 
-    private static final Color VERDE_TEXTO =
-            new Color(30, 110, 65);
+    private static final Color AMARILLO_FONDO = new Color(255, 244, 204);
+    private static final Color AMARILLO_TEXTO = new Color(150, 105, 0);
 
-    private static final Color AMARILLO_FONDO =
-            new Color(255, 244, 204);
+    private static final Color ROJO_FONDO = new Color(252, 225, 228);
+    private static final Color ROJO_TEXTO = new Color(160, 45, 55);
 
-    private static final Color AMARILLO_TEXTO =
-            new Color(150, 105, 0);
-
-    private static final Color ROJO_FONDO =
-            new Color(252, 225, 228);
-
-    private static final Color ROJO_TEXTO =
-            new Color(160, 45, 55);
-
-    private static final Color AZUL_FONDO =
-            new Color(225, 235, 248);
-
-    private static final Color AZUL_TEXTO =
-            new Color(50, 85, 140);
+    private static final Color AZUL_FONDO = new Color(225, 235, 248);
+    private static final Color AZUL_TEXTO = new Color(50, 85, 140);
 
     // =====================================================
     // DAO
     // =====================================================
 
     private final DashboardDAO dashboardDAO;
+    private final PrestamoDAO prestamoDAO;
 
     // =====================================================
     // LABELS DE INDICADORES
@@ -100,8 +84,7 @@ public class FrmDashboard extends JInternalFrame {
     // FORMATO
     // =====================================================
 
-    private final DecimalFormat formatoDinero =
-            new DecimalFormat("#,##0.00");
+    private final DecimalFormat formatoDinero = new DecimalFormat("#,##0.00");
 
     // =====================================================
     // CONSTRUCTOR
@@ -117,87 +100,33 @@ public class FrmDashboard extends JInternalFrame {
                 true
         );
 
-        dashboardDAO =
-                new DashboardDAO();
+        dashboardDAO = new DashboardDAO();
+        prestamoDAO = new PrestamoDAO();
 
-        setSize(
-                1100,
-                700
-        );
+        setSize(1100, 700);
+        setMinimumSize(new Dimension(900, 580));
 
-        setMinimumSize(
-                new Dimension(
-                        900,
-                        580
-                )
-        );
-
-        // =================================================
         // LABELS
-        // =================================================
+        lblPrestamosActivos = crearValorTarjeta();
+        lblPrestamosVencidos = crearValorTarjeta();
+        lblCapitalPendiente = crearValorTarjeta();
+        lblInteresPendiente = crearValorTarjeta();
 
-        lblPrestamosActivos =
-                crearValorTarjeta();
+        lblGarantiasEmpenadas = crearValorTarjeta();
+        lblGarantiasLiberadas = crearValorTarjeta();
+        lblClientesActivos = crearValorTarjeta();
+        lblPagosHoy = crearValorTarjeta();
 
-        lblPrestamosVencidos =
-                crearValorTarjeta();
+        lblMontoCobradoHoy = crearValorTarjeta();
+        lblTotalPrestamos = crearValorTarjeta();
 
-        lblCapitalPendiente =
-                crearValorTarjeta();
-
-        lblInteresPendiente =
-                crearValorTarjeta();
-
-        lblGarantiasEmpenadas =
-                crearValorTarjeta();
-
-        lblGarantiasLiberadas =
-                crearValorTarjeta();
-
-        lblClientesActivos =
-                crearValorTarjeta();
-
-        lblPagosHoy =
-                crearValorTarjeta();
-
-        lblMontoCobradoHoy =
-                crearValorTarjeta();
-
-        lblTotalPrestamos =
-                crearValorTarjeta();
-
-        // =================================================
         // BOTÓN
-        // =================================================
-
-        btnActualizar =
-                new JButton(
-                        "Actualizar datos"
-                );
-
-        btnActualizar.setPreferredSize(
-                new Dimension(
-                        150,
-                        34
-                )
-        );
-
-        btnActualizar.setFocusPainted(
-                false
-        );
-
-        btnActualizar.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
-        );
+        btnActualizar = new JButton("Actualizar datos");
+        btnActualizar.setPreferredSize(new Dimension(160, 36));
+        EstiloUI.botonPrimario(btnActualizar);
 
         construirInterfaz();
-
         configurarEventos();
-
         cargarDatos();
     }
 
@@ -207,329 +136,136 @@ public class FrmDashboard extends JInternalFrame {
 
     private void construirInterfaz() {
 
-        JPanel panelPrincipal =
-                new JPanel(
-                        new BorderLayout(
-                                15,
-                                15
-                        )
-                );
+        JPanel panelPrincipal = new JPanel(new BorderLayout(15, 15));
+        panelPrincipal.setBackground(COLOR_FONDO);
+        panelPrincipal.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-        panelPrincipal.setBackground(
-                COLOR_FONDO
-        );
-
-        panelPrincipal.setBorder(
-                new EmptyBorder(
-                        15,
-                        15,
-                        15,
-                        15
-                )
-        );
-
-        // =================================================
         // ENCABEZADO
-        // =================================================
+        panelPrincipal.add(crearPanelEncabezado(), BorderLayout.NORTH);
 
-        JPanel panelEncabezado =
-                crearPanelEncabezado();
-
-        panelPrincipal.add(
-                panelEncabezado,
-                BorderLayout.NORTH
-        );
-
-        // =================================================
         // CONTENIDO
-        // =================================================
+        JPanel panelContenido = new JPanel();
+        panelContenido.setLayout(new BoxLayout(panelContenido, BoxLayout.Y_AXIS));
+        panelContenido.setOpaque(false);
 
-        JPanel panelContenido =
-                new JPanel();
-
-        panelContenido.setLayout(
-                new javax.swing.BoxLayout(
-                        panelContenido,
-                        javax.swing.BoxLayout.Y_AXIS
-                )
-        );
-
-        panelContenido.setOpaque(
-                false
-        );
-
-        // =================================================
         // BLOQUE FINANCIERO
-        // =================================================
+        panelContenido.add(crearTituloSeccion("Resumen financiero"));
+        panelContenido.add(Box.createVerticalStrut(8));
 
-        panelContenido.add(
-                crearTituloSeccion(
-                        "Resumen financiero"
-                )
-        );
+        JPanel panelFinanciero = new JPanel(new GridLayout(2, 2, 12, 12));
+        panelFinanciero.setOpaque(false);
 
-        panelContenido.add(
-                javax.swing.Box.createVerticalStrut(
-                        8
-                )
-        );
+        panelFinanciero.add(crearTarjeta(
+                "Préstamos activos",
+                lblPrestamosActivos,
+                VERDE_FONDO,
+                VERDE_TEXTO,
+                "Operaciones vigentes con saldo pendiente."
+        ));
+        panelFinanciero.add(crearTarjeta(
+                "Préstamos vencidos",
+                lblPrestamosVencidos,
+                ROJO_FONDO,
+                ROJO_TEXTO,
+                "Préstamos cuya fecha de vencimiento ya fue superada."
+        ));
+        panelFinanciero.add(crearTarjeta(
+                "Capital pendiente",
+                lblCapitalPendiente,
+                AMARILLO_FONDO,
+                AMARILLO_TEXTO,
+                "Capital total pendiente de recuperación."
+        ));
+        panelFinanciero.add(crearTarjeta(
+                "Interés pendiente",
+                lblInteresPendiente,
+                AMARILLO_FONDO,
+                AMARILLO_TEXTO,
+                "Interés total pendiente de cobro."
+        ));
 
-        JPanel panelFinanciero =
-                new JPanel(
-                        new GridLayout(
-                                2,
-                                2,
-                                12,
-                                12
-                        )
-                );
+        panelContenido.add(panelFinanciero);
+        panelContenido.add(Box.createVerticalStrut(18));
 
-        panelFinanciero.setOpaque(
-                false
-        );
-
-        panelFinanciero.add(
-                crearTarjeta(
-                        "Préstamos activos",
-                        lblPrestamosActivos,
-                        VERDE_FONDO,
-                        VERDE_TEXTO,
-                        "Operaciones vigentes con saldo pendiente."
-                )
-        );
-
-        panelFinanciero.add(
-                crearTarjeta(
-                        "Préstamos vencidos",
-                        lblPrestamosVencidos,
-                        ROJO_FONDO,
-                        ROJO_TEXTO,
-                        "Préstamos cuya fecha de vencimiento ya fue superada."
-                )
-        );
-
-        panelFinanciero.add(
-                crearTarjeta(
-                        "Capital pendiente",
-                        lblCapitalPendiente,
-                        AMARILLO_FONDO,
-                        AMARILLO_TEXTO,
-                        "Capital total pendiente de recuperación."
-                )
-        );
-
-        panelFinanciero.add(
-                crearTarjeta(
-                        "Interés pendiente",
-                        lblInteresPendiente,
-                        AMARILLO_FONDO,
-                        AMARILLO_TEXTO,
-                        "Interés total pendiente de cobro."
-                )
-        );
-
-        panelContenido.add(
-                panelFinanciero
-        );
-
-        panelContenido.add(
-                javax.swing.Box.createVerticalStrut(
-                        18
-                )
-        );
-
-        // =================================================
         // BLOQUE OPERATIVO
-        // =================================================
+        panelContenido.add(crearTituloSeccion("Resumen operativo"));
+        panelContenido.add(Box.createVerticalStrut(8));
 
-        panelContenido.add(
-                crearTituloSeccion(
-                        "Resumen operativo"
-                )
-        );
+        JPanel panelOperativo = new JPanel(new GridLayout(2, 3, 12, 12));
+        panelOperativo.setOpaque(false);
 
-        panelContenido.add(
-                javax.swing.Box.createVerticalStrut(
-                        8
-                )
-        );
+        panelOperativo.add(crearTarjeta(
+                "Garantías empeñadas",
+                lblGarantiasEmpenadas,
+                AMARILLO_FONDO,
+                AMARILLO_TEXTO,
+                "Garantías actualmente asociadas a préstamos."
+        ));
+        panelOperativo.add(crearTarjeta(
+                "Garantías liberadas",
+                lblGarantiasLiberadas,
+                AZUL_FONDO,
+                AZUL_TEXTO,
+                "Garantías liberadas luego de cancelar préstamos."
+        ));
+        panelOperativo.add(crearTarjeta(
+                "Clientes activos",
+                lblClientesActivos,
+                VERDE_FONDO,
+                VERDE_TEXTO,
+                "Clientes habilitados actualmente."
+        ));
+        panelOperativo.add(crearTarjeta(
+                "Pagos registrados hoy",
+                lblPagosHoy,
+                AZUL_FONDO,
+                AZUL_TEXTO,
+                "Cantidad de pagos registrados en la fecha actual."
+        ));
+        panelOperativo.add(crearTarjeta(
+                "Monto cobrado hoy",
+                lblMontoCobradoHoy,
+                VERDE_FONDO,
+                VERDE_TEXTO,
+                "Total cobrado durante la fecha actual."
+        ));
+        panelOperativo.add(crearTarjeta(
+                "Préstamos registrados",
+                lblTotalPrestamos,
+                AZUL_FONDO,
+                AZUL_TEXTO,
+                "Cantidad total de préstamos registrados."
+        ));
 
-        JPanel panelOperativo =
-                new JPanel(
-                        new GridLayout(
-                                2,
-                                3,
-                                12,
-                                12
-                        )
-                );
+        panelContenido.add(panelOperativo);
+        panelContenido.add(Box.createVerticalStrut(18));
 
-        panelOperativo.setOpaque(
-                false
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Garantías empeñadas",
-                        lblGarantiasEmpenadas,
-                        AMARILLO_FONDO,
-                        AMARILLO_TEXTO,
-                        "Garantías actualmente asociadas a préstamos."
-                )
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Garantías liberadas",
-                        lblGarantiasLiberadas,
-                        AZUL_FONDO,
-                        AZUL_TEXTO,
-                        "Garantías liberadas luego de cancelar préstamos."
-                )
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Clientes activos",
-                        lblClientesActivos,
-                        VERDE_FONDO,
-                        VERDE_TEXTO,
-                        "Clientes habilitados actualmente."
-                )
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Pagos registrados hoy",
-                        lblPagosHoy,
-                        AZUL_FONDO,
-                        AZUL_TEXTO,
-                        "Cantidad de pagos registrados en la fecha actual."
-                )
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Monto cobrado hoy",
-                        lblMontoCobradoHoy,
-                        VERDE_FONDO,
-                        VERDE_TEXTO,
-                        "Total cobrado durante la fecha actual."
-                )
-        );
-
-        panelOperativo.add(
-                crearTarjeta(
-                        "Préstamos registrados",
-                        lblTotalPrestamos,
-                        AZUL_FONDO,
-                        AZUL_TEXTO,
-                        "Cantidad total de préstamos registrados."
-                )
-        );
-
-        panelContenido.add(
-                panelOperativo
-        );
-
-        panelContenido.add(
-                javax.swing.Box.createVerticalStrut(
-                        18
-                )
-        );
-
-        // =================================================
         // MENSAJE FINAL
-        // =================================================
+        JPanel panelInfo = new JPanel(new BorderLayout());
+        panelInfo.setBackground(COLOR_PANEL);
+        panelInfo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                new EmptyBorder(10, 12, 10, 12)
+        ));
 
-        JPanel panelInfo =
-                new JPanel(
-                        new BorderLayout()
-                );
-
-        panelInfo.setBackground(
-                COLOR_PANEL
+        JLabel lblInfo = new JLabel(
+                "Los indicadores mostrados se sincronizan automáticamente con los registros actuales de la base de datos."
         );
+        lblInfo.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblInfo.setForeground(COLOR_SUBTITULO);
+        panelInfo.add(lblInfo, BorderLayout.CENTER);
+        panelContenido.add(panelInfo);
 
-        panelInfo.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        new EmptyBorder(
-                                10,
-                                12,
-                                10,
-                                12
-                        )
-                )
-        );
-
-        JLabel lblInfo =
-                new JLabel(
-                        "Los indicadores mostrados se obtienen directamente de los registros actuales de la base de datos."
-                );
-
-        lblInfo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        12
-                )
-        );
-
-        lblInfo.setForeground(
-                COLOR_SUBTITULO
-        );
-
-        panelInfo.add(
-                lblInfo,
-                BorderLayout.CENTER
-        );
-
-        panelContenido.add(
-                panelInfo
-        );
-
-        // =================================================
         // SCROLL
-        // =================================================
+        JScrollPane scroll = new JScrollPane(panelContenido);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(COLOR_FONDO);
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
 
-        JScrollPane scroll =
-                new JScrollPane(
-                        panelContenido
-                );
-
-        scroll.setBorder(
-                null
-        );
-
-        scroll.getViewport()
-                .setBackground(
-                        COLOR_FONDO
-                );
-
-        scroll.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scroll.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scroll.getVerticalScrollBar()
-                .setUnitIncrement(
-                        16
-                );
-
-        panelPrincipal.add(
-                scroll,
-                BorderLayout.CENTER
-        );
-
-        setContentPane(
-                panelPrincipal
-        );
+        panelPrincipal.add(scroll, BorderLayout.CENTER);
+        setContentPane(panelPrincipal);
     }
 
     // =====================================================
@@ -538,100 +274,31 @@ public class FrmDashboard extends JInternalFrame {
 
     private JPanel crearPanelEncabezado() {
 
-        JPanel panel =
-                new JPanel(
-                        new BorderLayout()
-                );
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(COLOR_PANEL);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                new EmptyBorder(14, 18, 14, 18)
+        ));
 
-        panel.setBackground(
-                COLOR_PANEL
-        );
+        JPanel panelTexto = new JPanel();
+        panelTexto.setLayout(new BoxLayout(panelTexto, BoxLayout.Y_AXIS));
+        panelTexto.setOpaque(false);
 
-        panel.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        new EmptyBorder(
-                                14,
-                                18,
-                                14,
-                                18
-                        )
-                )
-        );
+        JLabel lblTitulo = new JLabel("DASHBOARD GENERAL");
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 20));
+        lblTitulo.setForeground(COLOR_TITULO);
 
-        JPanel panelTexto =
-                new JPanel();
+        JLabel lblSubtitulo = new JLabel("Resumen financiero y operativo del Sistema KITY");
+        lblSubtitulo.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblSubtitulo.setForeground(COLOR_SUBTITULO);
 
-        panelTexto.setLayout(
-                new javax.swing.BoxLayout(
-                        panelTexto,
-                        javax.swing.BoxLayout.Y_AXIS
-                )
-        );
+        panelTexto.add(lblTitulo);
+        panelTexto.add(Box.createVerticalStrut(3));
+        panelTexto.add(lblSubtitulo);
 
-        panelTexto.setOpaque(
-                false
-        );
-
-        JLabel lblTitulo =
-                new JLabel(
-                        "DASHBOARD GENERAL"
-                );
-
-        lblTitulo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        20
-                )
-        );
-
-        lblTitulo.setForeground(
-                COLOR_TITULO
-        );
-
-        JLabel lblSubtitulo =
-                new JLabel(
-                        "Resumen financiero y operativo del Sistema KITY"
-                );
-
-        lblSubtitulo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        12
-                )
-        );
-
-        lblSubtitulo.setForeground(
-                COLOR_SUBTITULO
-        );
-
-        panelTexto.add(
-                lblTitulo
-        );
-
-        panelTexto.add(
-                javax.swing.Box.createVerticalStrut(
-                        3
-                )
-        );
-
-        panelTexto.add(
-                lblSubtitulo
-        );
-
-        panel.add(
-                panelTexto,
-                BorderLayout.WEST
-        );
-
-        panel.add(
-                btnActualizar,
-                BorderLayout.EAST
-        );
+        panel.add(panelTexto, BorderLayout.WEST);
+        panel.add(btnActualizar, BorderLayout.EAST);
 
         return panel;
     }
@@ -648,93 +315,27 @@ public class FrmDashboard extends JInternalFrame {
             String descripcion
     ) {
 
-        JPanel tarjeta =
-                new JPanel(
-                        new BorderLayout(
-                                5,
-                                5
-                        )
-                );
+        JPanel tarjeta = new JPanel(new BorderLayout(5, 5));
+        tarjeta.setBackground(fondo);
+        tarjeta.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE),
+                new EmptyBorder(14, 16, 14, 16)
+        ));
 
-        tarjeta.setBackground(
-                fondo
-        );
+        JLabel lblTitulo = new JLabel(titulo);
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 13));
+        lblTitulo.setForeground(COLOR_TITULO);
 
-        tarjeta.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                COLOR_BORDE
-                        ),
-                        new EmptyBorder(
-                                14,
-                                16,
-                                14,
-                                16
-                        )
-                )
-        );
+        valor.setForeground(texto);
 
-        JLabel lblTitulo =
-                new JLabel(
-                        titulo
-                );
+        JLabel lblDescripcion = new JLabel("<html>" + descripcion + "</html>");
+        lblDescripcion.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        lblDescripcion.setForeground(COLOR_SUBTITULO);
 
-        lblTitulo.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        13
-                )
-        );
-
-        lblTitulo.setForeground(
-                COLOR_TITULO
-        );
-
-        valor.setForeground(
-                texto
-        );
-
-        JLabel lblDescripcion =
-                new JLabel(
-                        "<html>"
-                                + descripcion
-                                + "</html>"
-                );
-
-        lblDescripcion.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        11
-                )
-        );
-
-        lblDescripcion.setForeground(
-                COLOR_SUBTITULO
-        );
-
-        tarjeta.add(
-                lblTitulo,
-                BorderLayout.NORTH
-        );
-
-        tarjeta.add(
-                valor,
-                BorderLayout.CENTER
-        );
-
-        tarjeta.add(
-                lblDescripcion,
-                BorderLayout.SOUTH
-        );
-
-        tarjeta.setPreferredSize(
-                new Dimension(
-                        250,
-                        125
-                )
-        );
+        tarjeta.add(lblTitulo, BorderLayout.NORTH);
+        tarjeta.add(valor, BorderLayout.CENTER);
+        tarjeta.add(lblDescripcion, BorderLayout.SOUTH);
+        tarjeta.setPreferredSize(new Dimension(250, 125));
 
         return tarjeta;
     }
@@ -744,21 +345,8 @@ public class FrmDashboard extends JInternalFrame {
     // =====================================================
 
     private JLabel crearValorTarjeta() {
-
-        JLabel label =
-                new JLabel(
-                        "0",
-                        SwingConstants.CENTER
-                );
-
-        label.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        26
-                )
-        );
-
+        JLabel label = new JLabel("0", SwingConstants.CENTER);
+        label.setFont(new Font("SansSerif", Font.BOLD, 26));
         return label;
     }
 
@@ -766,36 +354,11 @@ public class FrmDashboard extends JInternalFrame {
     // TÍTULO DE SECCIÓN
     // =====================================================
 
-    private JLabel crearTituloSeccion(
-            String texto
-    ) {
-
-        JLabel label =
-                new JLabel(
-                        texto
-                );
-
-        label.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        15
-                )
-        );
-
-        label.setForeground(
-                COLOR_TITULO
-        );
-
-        label.setBorder(
-                new EmptyBorder(
-                        0,
-                        2,
-                        0,
-                        0
-                )
-        );
-
+    private JLabel crearTituloSeccion(String texto) {
+        JLabel label = new JLabel(texto);
+        label.setFont(new Font("SansSerif", Font.BOLD, 15));
+        label.setForeground(COLOR_TITULO);
+        label.setBorder(new EmptyBorder(0, 2, 0, 0));
         return label;
     }
 
@@ -804,123 +367,43 @@ public class FrmDashboard extends JInternalFrame {
     // =====================================================
 
     private void configurarEventos() {
-
-        btnActualizar.addActionListener(
-                e -> cargarDatos()
-        );
+        btnActualizar.addActionListener(e -> cargarDatos());
     }
 
     // =====================================================
-    // CARGAR DATOS
+    // CARGAR DATOS (PÚBLICO PARA REFRESCAR DESDE FrmPrincipal)
     // =====================================================
 
-    private void cargarDatos() {
+    public void cargarDatos() {
 
-        int prestamosActivos =
-                dashboardDAO
-                        .contarPrestamosActivos();
+        // Sincronizar automáticamente estados ACTIVO / VENCIDO por fecha
+        prestamoDAO.actualizarEstadosPorFecha();
 
-        int prestamosVencidos =
-                dashboardDAO
-                        .contarPrestamosVencidos();
+        int prestamosActivos = dashboardDAO.contarPrestamosActivos();
+        int prestamosVencidos = dashboardDAO.contarPrestamosVencidos();
+        double capitalPendiente = dashboardDAO.obtenerCapitalPendiente();
+        double interesPendiente = dashboardDAO.obtenerInteresPendiente();
 
-        double capitalPendiente =
-                dashboardDAO
-                        .obtenerCapitalPendiente();
+        int garantiasEmpenadas = dashboardDAO.contarGarantiasEmpenadas();
+        int garantiasLiberadas = dashboardDAO.contarGarantiasLiberadas();
+        int clientesActivos = dashboardDAO.contarClientesActivos();
+        int pagosHoy = dashboardDAO.contarPagosHoy();
 
-        double interesPendiente =
-                dashboardDAO
-                        .obtenerInteresPendiente();
+        double montoCobradoHoy = dashboardDAO.obtenerMontoCobradoHoy();
+        int totalPrestamos = dashboardDAO.contarPrestamosTotales();
 
-        int garantiasEmpenadas =
-                dashboardDAO
-                        .contarGarantiasEmpenadas();
-
-        int garantiasLiberadas =
-                dashboardDAO
-                        .contarGarantiasLiberadas();
-
-        int clientesActivos =
-                dashboardDAO
-                        .contarClientesActivos();
-
-        int pagosHoy =
-                dashboardDAO
-                        .contarPagosHoy();
-
-        double montoCobradoHoy =
-                dashboardDAO
-                        .obtenerMontoCobradoHoy();
-
-        int totalPrestamos =
-                dashboardDAO
-                        .contarPrestamosTotales();
-
-        // =================================================
         // MOSTRAR
-        // =================================================
+        lblPrestamosActivos.setText(String.valueOf(prestamosActivos));
+        lblPrestamosVencidos.setText(String.valueOf(prestamosVencidos));
+        lblCapitalPendiente.setText("Bs. " + formatoDinero.format(capitalPendiente));
+        lblInteresPendiente.setText("Bs. " + formatoDinero.format(interesPendiente));
 
-        lblPrestamosActivos.setText(
-                String.valueOf(
-                        prestamosActivos
-                )
-        );
+        lblGarantiasEmpenadas.setText(String.valueOf(garantiasEmpenadas));
+        lblGarantiasLiberadas.setText(String.valueOf(garantiasLiberadas));
+        lblClientesActivos.setText(String.valueOf(clientesActivos));
+        lblPagosHoy.setText(String.valueOf(pagosHoy));
 
-        lblPrestamosVencidos.setText(
-                String.valueOf(
-                        prestamosVencidos
-                )
-        );
-
-        lblCapitalPendiente.setText(
-                "Bs. "
-                        + formatoDinero.format(
-                                capitalPendiente
-                        )
-        );
-
-        lblInteresPendiente.setText(
-                "Bs. "
-                        + formatoDinero.format(
-                                interesPendiente
-                        )
-        );
-
-        lblGarantiasEmpenadas.setText(
-                String.valueOf(
-                        garantiasEmpenadas
-                )
-        );
-
-        lblGarantiasLiberadas.setText(
-                String.valueOf(
-                        garantiasLiberadas
-                )
-        );
-
-        lblClientesActivos.setText(
-                String.valueOf(
-                        clientesActivos
-                )
-        );
-
-        lblPagosHoy.setText(
-                String.valueOf(
-                        pagosHoy
-                )
-        );
-
-        lblMontoCobradoHoy.setText(
-                "Bs. "
-                        + formatoDinero.format(
-                                montoCobradoHoy
-                        )
-        );
-
-        lblTotalPrestamos.setText(
-                String.valueOf(
-                        totalPrestamos
-                )
-        );
+        lblMontoCobradoHoy.setText("Bs. " + formatoDinero.format(montoCobradoHoy));
+        lblTotalPrestamos.setText(String.valueOf(totalPrestamos));
     }
 }

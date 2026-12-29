@@ -42,6 +42,7 @@ import bo.edu.kity.modelo.Prestamo;
 import bo.edu.kity.modelo.Usuario;
 import bo.edu.kity.reporte.GeneradorContrato;
 import bo.edu.kity.servicio.PrestamoServicio;
+import bo.edu.kity.util.EstiloUI;
 
 public class FrmPrestamo extends JInternalFrame {
 
@@ -113,6 +114,7 @@ public class FrmPrestamo extends JInternalFrame {
     private final JButton btnGuardar;
     private final JButton btnActualizar;
     private final JButton btnAnular;
+    private final JButton btnRematar;
    
     private final JButton btnBuscar;
     private final JButton btnCalcular;
@@ -282,6 +284,11 @@ public class FrmPrestamo extends JInternalFrame {
         btnAnular =
         new JButton("Anular");
 
+        btnRematar = new JButton("Rematar / Vender");
+        configurarBoton(btnRematar);
+        btnRematar.setPreferredSize(new Dimension(145, 32));
+        EstiloUI.botonPeligro(btnRematar);
+
         btnBuscar =
                 new JButton("Buscar");
 
@@ -303,6 +310,13 @@ public class FrmPrestamo extends JInternalFrame {
         configurarBoton(btnBuscar);
         configurarBoton(btnCalcular);
         configurarBoton(btnLimpiar);
+        EstiloUI.botonNeutro(btnNuevo);
+        EstiloUI.botonExito(btnGuardar);
+        EstiloUI.botonPrimario(btnActualizar);
+        EstiloUI.botonPeligro(btnAnular);
+        EstiloUI.botonPrimario(btnBuscar);
+        EstiloUI.botonPrimario(btnCalcular);
+        EstiloUI.botonNeutro(btnLimpiar);
 
         // =================================================
         // TABLA
@@ -907,12 +921,12 @@ public class FrmPrestamo extends JInternalFrame {
         panel.setOpaque(false);
 
         panel.add(btnNuevo);
-panel.add(btnGuardar);
-panel.add(btnActualizar);
-panel.add(btnAnular);
-panel.add(btnBuscar);
-panel.add(btnLimpiar);
-
+        panel.add(btnGuardar);
+        panel.add(btnActualizar);
+        panel.add(btnAnular);
+        panel.add(btnRematar);
+        panel.add(btnBuscar);
+        panel.add(btnLimpiar);
         return panel;
     }
 
@@ -1103,116 +1117,21 @@ panel.add(btnLimpiar);
 
     private void configurarTabla() {
 
-        tablaPrestamos.setRowHeight(
-                30
-        );
+        // Efecto cebra, encabezado moderno y centrado global
+        EstiloUI.estilizarTabla(tablaPrestamos, 11);
 
-        tablaPrestamos.setFillsViewportHeight(
-                true
-        );
-
-        tablaPrestamos.setGridColor(
-                new Color(
-                        225,
-                        228,
-                        233
-                )
-        );
-
-        tablaPrestamos.setShowHorizontalLines(
-                true
-        );
-
-        tablaPrestamos.setShowVerticalLines(
-                false
-        );
-
-        JTableHeader encabezado =
-                tablaPrestamos
-                        .getTableHeader();
-
-        encabezado.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
-        );
-
-        encabezado.setPreferredSize(
-                new Dimension(
-                        encabezado
-                                .getPreferredSize()
-                                .width,
-                        32
-                )
-        );
-
-        // Semáforo
+        // Si quieres conservar el semáforo con fondo de color en la columna Estado:
         tablaPrestamos
                 .getColumnModel()
                 .getColumn(11)
-                .setCellRenderer(
-                        new EstadoPrestamoRenderer()
-                );
+                .setCellRenderer(new EstadoPrestamoRenderer());
 
-        DefaultTableCellRenderer centro =
-                new DefaultTableCellRenderer();
-
-        centro.setHorizontalAlignment(
-                SwingConstants.CENTER
-        );
-
-        int[] columnasCentro = {
-                0,
-                1,
-                5,
-                6,
-                7,
-                8,
-                9,
-                10
-        };
-
-        for (int columna : columnasCentro) {
-
-            tablaPrestamos
-                    .getColumnModel()
-                    .getColumn(columna)
-                    .setCellRenderer(
-                            centro
-                    );
-        }
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(0)
-                .setPreferredWidth(45);
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(1)
-                .setPreferredWidth(85);
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(2)
-                .setPreferredWidth(160);
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(3)
-                .setPreferredWidth(120);
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(4)
-                .setPreferredWidth(100);
-
-        tablaPrestamos
-                .getColumnModel()
-                .getColumn(11)
-                .setPreferredWidth(110);
+        tablaPrestamos.getColumnModel().getColumn(0).setPreferredWidth(45);
+        tablaPrestamos.getColumnModel().getColumn(1).setPreferredWidth(85);
+        tablaPrestamos.getColumnModel().getColumn(2).setPreferredWidth(160);
+        tablaPrestamos.getColumnModel().getColumn(3).setPreferredWidth(120);
+        tablaPrestamos.getColumnModel().getColumn(4).setPreferredWidth(100);
+        tablaPrestamos.getColumnModel().getColumn(11).setPreferredWidth(110);
     }
 
     // =====================================================
@@ -1497,6 +1416,7 @@ panel.add(btnLimpiar);
     btnAnular.addActionListener(
         e -> anularPrestamo()
 );
+       btnRematar.addActionListener(e -> rematarPrestamo());
 
     btnBuscar.addActionListener(
             e -> buscarPrestamoPorCodigo()
@@ -1871,17 +1791,26 @@ panel.add(btnLimpiar);
 
             cargarPrestamos();
 
-        } else {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo registrar el préstamo.\n"
-                            + "Verifique que el código "
-                            + "no esté duplicado y que "
-                            + "la garantía continúe disponible.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+        }else{
+            String detalle = prestamoServicio.getUltimoError();
+            if (detalle != null && !detalle.isBlank()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        detalle,
+                        "Validación de garantía",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No se pudo registrar el préstamo.\n"
+                                + "Verifique que el código "
+                                + "no esté duplicado y que "
+                                + "la garantía continúe disponible.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }
 
@@ -1943,9 +1872,10 @@ panel.add(btnLimpiar);
             }
             prestamo.setInteresPendiente(actual.getInteresPendiente());
         } else {
-            double interes = redondear(
-                    prestamo.getSaldoPendiente()
-                    * prestamo.getTasaInteres() / 100.0);
+            double interes = PrestamoServicio.calcularInteres(
+                    prestamo.getSaldoPendiente(),
+                    prestamo.getTasaInteres()
+            );
             prestamo.setInteresPendiente(interes);
         }
 
@@ -1955,14 +1885,16 @@ panel.add(btnLimpiar);
                 mensaje = "Préstamo actualizado correctamente.\n"
                         + "Los valores financieros fueron protegidos.";
             } else {
-                double total = redondear(
+                double total = PrestamoServicio.redondear(
                         prestamo.getSaldoPendiente()
-                        + prestamo.getInteresPendiente());
+                                + prestamo.getInteresPendiente());
                 mensaje = "Préstamo actualizado correctamente.\n\n"
                         + "Interés pendiente recalculado: Bs. "
                         + prestamo.getInteresPendiente()
                         + "\nTotal pendiente: Bs. " + total;
             }
+
+
             JOptionPane.showMessageDialog(this, mensaje,
                     "Actualización exitosa", JOptionPane.INFORMATION_MESSAGE);
             cargarPrestamos();
@@ -2165,9 +2097,7 @@ private void anularPrestamo() {
                             + prestamo.getCodigoPrestamo()
                             + "\n"
                             + "Monto: Bs. "
-                            + redondear(
-                                    prestamo.getMontoPrestamo()
-                            )
+                            + PrestamoServicio.redondear(prestamo.getMontoPrestamo())
                             + "\n"
                             + "Garantía: "
                             + obtenerCodigoGarantia(
@@ -2444,10 +2374,7 @@ private void anularPrestamo() {
                             + "  |  "
                             + prestamo.getEstado()
                             + "  |  Saldo Bs. "
-                            + redondear(
-                                    prestamo
-                                            .getSaldoPendiente()
-                            );
+                            + PrestamoServicio.redondear(prestamo.getSaldoPendiente());
         }
 
         Object seleccion =
@@ -3343,9 +3270,6 @@ seleccionarItem(
         }
     }
 
-    private double redondear(double valor) {
-        return Math.round(valor * 100.0) / 100.0;
-    }
 
     // =====================================================
     // UTILIDADES
@@ -3445,72 +3369,42 @@ boolean protegido =
    // =====================================================
 // ESTADO BOTONES
 // =====================================================
-private void actualizarEstadoBotones() {
+// =====================================================
+// ESTADO BOTONES
+// =====================================================
+   private void actualizarEstadoBotones() {
 
-    boolean seleccionado =
-            !txtIdPrestamo
-                    .getText()
-                    .isBlank();
+       boolean seleccionado = !txtIdPrestamo.getText().isBlank();
 
-    btnGuardar.setEnabled(
-            !seleccionado
-    );
+       btnGuardar.setEnabled(!seleccionado);
+       btnActualizar.setEnabled(seleccionado);
 
-    btnActualizar.setEnabled(
-            seleccionado
-    );
+       boolean puedeAnular = false;
+       boolean puedeRematar = false;
 
-    boolean puedeAnular =
-            false;
+       if (seleccionado) {
+           try {
+               int idPrestamo = Integer.parseInt(txtIdPrestamo.getText().trim());
+               Prestamo prestamo = prestamoDAO.buscarPorId(idPrestamo);
 
-    if (seleccionado) {
+               if (prestamo != null) {
+                   boolean estadoPermitido = "ACTIVO".equalsIgnoreCase(prestamo.getEstado())
+                           || "VENCIDO".equalsIgnoreCase(prestamo.getEstado());
 
-        try {
+                   boolean tieneMovimientos = prestamoDAO.tieneMovimientosFinancieros(idPrestamo);
 
-            int idPrestamo =
-                    Integer.parseInt(
-                            txtIdPrestamo
-                                    .getText()
-                                    .trim()
-                    );
+                   puedeAnular = estadoPermitido && !tieneMovimientos;
+                   puedeRematar = "VENCIDO".equalsIgnoreCase(prestamo.getEstado());
+               }
+           } catch (Exception e) {
+               puedeAnular = false;
+               puedeRematar = false;
+           }
+       }
 
-            Prestamo prestamo =
-                    prestamoDAO.buscarPorId(
-                            idPrestamo
-                    );
-
-            if (prestamo != null) {
-
-                boolean estadoPermitido =
-                        "ACTIVO".equalsIgnoreCase(
-                                prestamo.getEstado()
-                        )
-                        || "VENCIDO".equalsIgnoreCase(
-                                prestamo.getEstado()
-                        );
-
-                boolean tieneMovimientos =
-                        prestamoDAO
-                                .tieneMovimientosFinancieros(
-                                        idPrestamo
-                                );
-
-                puedeAnular =
-                        estadoPermitido
-                                && !tieneMovimientos;
-            }
-
-        } catch (Exception e) {
-
-            puedeAnular =
-                    false;
-        }
-    }
-
-    btnAnular.setEnabled(
-            puedeAnular
-    );
-}
+       btnAnular.setEnabled(puedeAnular);
+       btnRematar.setEnabled(puedeRematar);
+   }
 
     // =====================================================
     // CONTRATO AUTOMÁTICO
@@ -3588,6 +3482,103 @@ private void actualizarEstadoBotones() {
             e.printStackTrace();
 
             return false;
+        }
+    }
+    // =====================================================
+// REMATAR / VENDER GARANTÍA
+// =====================================================
+
+    private void rematarPrestamo() {
+        if (txtIdPrestamo.getText().isBlank()) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione el préstamo vencido cuya garantía desea rematar.",
+                    "Préstamo no seleccionado", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int idPrestamo = Integer.parseInt(txtIdPrestamo.getText().trim());
+        Prestamo prestamo = prestamoDAO.buscarPorId(idPrestamo);
+
+        if (prestamo == null || !"VENCIDO".equalsIgnoreCase(prestamo.getEstado())) {
+            JOptionPane.showMessageDialog(this,
+                    "Solo se pueden rematar garantías de préstamos en estado VENCIDO.",
+                    "Operación no permitida", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String codigoGarantia = obtenerCodigoGarantia(prestamo.getIdGarantia());
+
+        String montoStr = JOptionPane.showInputDialog(
+                this,
+                "Préstamo: " + prestamo.getCodigoPrestamo() + "\n"
+                        + "Garantía: " + codigoGarantia + "\n"
+                        + "Saldo pendiente: Bs. " + PrestamoServicio.redondear(prestamo.getSaldoPendiente()) + "\n\n"
+                        + "Ingrese el monto de venta/remate (Bs.):",
+                "Rematar / Vender garantía",
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (montoStr == null || montoStr.isBlank()) {
+            return;
+        }
+
+        double montoVenta;
+        try {
+            montoVenta = Double.parseDouble(montoStr.trim());
+            if (montoVenta <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese un monto de venta válido mayor a 0.",
+                    "Monto incorrecto", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String observacion = JOptionPane.showInputDialog(
+                this,
+                "Observación o nombre del comprador (opcional):",
+                "Observación de venta",
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        int confirmacion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Confirma rematar/vender la garantía?\n\n"
+                        + "Préstamo: " + prestamo.getCodigoPrestamo() + " → pasará a CANCELADO (saldo 0)\n"
+                        + "Garantía: " + codigoGarantia + " → pasará a VENDIDA (definitivo)\n"
+                        + "Monto de venta: Bs. " + PrestamoServicio.redondear(montoVenta) + "\n\n"
+                        + "Esta acción no se puede deshacer.",
+                "Confirmar remate",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        boolean exito = prestamoDAO.rematarGarantia(
+                idPrestamo,
+                prestamo.getIdGarantia(),
+                PrestamoServicio.redondear(montoVenta),
+                observacion,
+                usuarioAutenticado.getIdUsuario()
+        );
+
+        if (exito) {
+            JOptionPane.showMessageDialog(this,
+                    "Garantía " + codigoGarantia + " vendida correctamente.\n"
+                            + "El préstamo " + prestamo.getCodigoPrestamo() + " quedó CANCELADO.",
+                    "Remate exitoso", JOptionPane.INFORMATION_MESSAGE);
+            cargarClientes();
+            cargarGarantias();
+            cargarPrestamos();
+            limpiarFormulario();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo completar el remate de la garantía.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

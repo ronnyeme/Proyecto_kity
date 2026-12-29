@@ -423,7 +423,7 @@ public class GeneradorReciboPago {
             URL urlLogo =
                     getClass()
                             .getResource(
-                                    "/imagenes/logo.png"
+                                    "/assets/logo.png"
                             );
 
             if (

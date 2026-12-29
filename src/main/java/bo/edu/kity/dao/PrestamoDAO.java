@@ -14,11 +14,14 @@ import bo.edu.kity.modelo.Prestamo;
 public class PrestamoDAO {
 
     private Connection conexion;
+    private String ultimoError;
 
     public PrestamoDAO() {
+        conexion = Conexion.getConexion();
+    }
 
-        conexion =
-                Conexion.getConexion();
+    public String getUltimoError() {
+        return ultimoError;
     }
 
     // =====================================================
@@ -45,13 +48,13 @@ public class PrestamoDAO {
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        );
 
-            ResultSet resultado =
-                    sentencia.executeQuery()
+                ResultSet resultado =
+                        sentencia.executeQuery()
         ) {
 
             if (resultado.next()) {
@@ -87,6 +90,7 @@ public class PrestamoDAO {
     public boolean insertar(
             Prestamo prestamo
     ) {
+        ultimoError = null;
 
         String sql = """
                 INSERT INTO prestamo (
@@ -109,10 +113,10 @@ public class PrestamoDAO {
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    )
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        )
         ) {
 
             sentencia.setInt(
@@ -197,6 +201,11 @@ public class PrestamoDAO {
             return filasAfectadas > 0;
 
         } catch (SQLException e) {
+            if ("45000".equals(e.getSQLState())) {
+                ultimoError = e.getMessage();
+            } else {
+                ultimoError = null;
+            }
 
             System.out.println(
                     "Error al insertar el préstamo."
@@ -223,10 +232,10 @@ public class PrestamoDAO {
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    )
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        )
         ) {
 
             sentencia.setInt(
@@ -235,8 +244,8 @@ public class PrestamoDAO {
             );
 
             try (
-                ResultSet resultado =
-                        sentencia.executeQuery()
+                    ResultSet resultado =
+                            sentencia.executeQuery()
             ) {
 
                 if (resultado.next()) {
@@ -331,27 +340,28 @@ public class PrestamoDAO {
                                     "estado"
                             )
                     );
+
                     prestamo.setMotivoAnulacion(
-        resultado.getString("motivo_anulacion")
-);
+                            resultado.getString("motivo_anulacion")
+                    );
 
-java.sql.Timestamp fechaAnulacion =
-        resultado.getTimestamp("fecha_anulacion");
+                    java.sql.Timestamp fechaAnulacion =
+                            resultado.getTimestamp("fecha_anulacion");
 
-if (fechaAnulacion != null) {
-    prestamo.setFechaAnulacion(
-            fechaAnulacion.toLocalDateTime()
-    );
-}
+                    if (fechaAnulacion != null) {
+                        prestamo.setFechaAnulacion(
+                                fechaAnulacion.toLocalDateTime()
+                        );
+                    }
 
-int idUsuarioAnulacion =
-        resultado.getInt("id_usuario_anulacion");
+                    int idUsuarioAnulacion =
+                            resultado.getInt("id_usuario_anulacion");
 
-if (!resultado.wasNull()) {
-    prestamo.setIdUsuarioAnulacion(
-            idUsuarioAnulacion
-    );
-}
+                    if (!resultado.wasNull()) {
+                        prestamo.setIdUsuarioAnulacion(
+                                idUsuarioAnulacion
+                        );
+                    }
 
                     prestamo.setFechaRegistro(
                             resultado
@@ -393,13 +403,13 @@ if (!resultado.wasNull()) {
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    );
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        );
 
-            ResultSet resultado =
-                    sentencia.executeQuery()
+                ResultSet resultado =
+                        sentencia.executeQuery()
         ) {
 
             while (resultado.next()) {
@@ -494,27 +504,28 @@ if (!resultado.wasNull()) {
                                 "estado"
                         )
                 );
+
                 prestamo.setMotivoAnulacion(
-        resultado.getString("motivo_anulacion")
-);
+                        resultado.getString("motivo_anulacion")
+                );
 
-java.sql.Timestamp fechaAnulacion =
-        resultado.getTimestamp("fecha_anulacion");
+                java.sql.Timestamp fechaAnulacion =
+                        resultado.getTimestamp("fecha_anulacion");
 
-if (fechaAnulacion != null) {
-    prestamo.setFechaAnulacion(
-            fechaAnulacion.toLocalDateTime()
-    );
-}
+                if (fechaAnulacion != null) {
+                    prestamo.setFechaAnulacion(
+                            fechaAnulacion.toLocalDateTime()
+                    );
+                }
 
-int idUsuarioAnulacion =
-        resultado.getInt("id_usuario_anulacion");
+                int idUsuarioAnulacion =
+                        resultado.getInt("id_usuario_anulacion");
 
-if (!resultado.wasNull()) {
-    prestamo.setIdUsuarioAnulacion(
-            idUsuarioAnulacion
-    );
-}
+                if (!resultado.wasNull()) {
+                    prestamo.setIdUsuarioAnulacion(
+                            idUsuarioAnulacion
+                    );
+                }
 
                 prestamo.setFechaRegistro(
                         resultado
@@ -570,10 +581,10 @@ if (!resultado.wasNull()) {
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    )
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        )
         ) {
 
             sentencia.setInt(
@@ -674,10 +685,10 @@ if (!resultado.wasNull()) {
         }
     }
 
-
     // =====================================================
     // VERIFICAR MOVIMIENTOS FINANCIEROS
     // =====================================================
+
     public boolean tienePagos(int idPrestamo) {
         String sql = "SELECT COUNT(*) AS total FROM pago WHERE id_prestamo = ?";
         try (PreparedStatement s = conexion.prepareStatement(sql)) {
@@ -711,117 +722,117 @@ if (!resultado.wasNull()) {
     }
 
     // =====================================================
-// VERIFICAR SI UNA GARANTÍA TIENE PRÉSTAMO PENDIENTE
-// =====================================================
+    // VERIFICAR SI UNA GARANTÍA TIENE PRÉSTAMO PENDIENTE
+    // =====================================================
 
-public boolean garantiaTienePrestamoPendiente(
-        int idGarantia
-) {
-
-    String sql = """
-            SELECT COUNT(*) AS total
-            FROM prestamo
-            WHERE id_garantia = ?
-              AND estado IN ('ACTIVO', 'VENCIDO')
-              AND saldo_pendiente > 0
-            """;
-
-    try (
-        PreparedStatement sentencia =
-                conexion.prepareStatement(sql)
+    public boolean garantiaTienePrestamoPendiente(
+            int idGarantia
     ) {
 
-        sentencia.setInt(
-                1,
-                idGarantia
-        );
+        String sql = """
+                SELECT COUNT(*) AS total
+                FROM prestamo
+                WHERE id_garantia = ?
+                  AND estado IN ('ACTIVO', 'VENCIDO')
+                  AND saldo_pendiente > 0
+                """;
 
         try (
-            ResultSet resultado =
-                    sentencia.executeQuery()
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(sql)
         ) {
 
-            if (resultado.next()) {
+            sentencia.setInt(
+                    1,
+                    idGarantia
+            );
 
-                return resultado.getInt(
-                        "total"
-                ) > 0;
+            try (
+                    ResultSet resultado =
+                            sentencia.executeQuery()
+            ) {
+
+                if (resultado.next()) {
+
+                    return resultado.getInt(
+                            "total"
+                    ) > 0;
+                }
             }
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                    "Error al verificar si la garantía "
+                            + "tiene un préstamo pendiente."
+            );
+
+            e.printStackTrace();
+
+            // Por seguridad bloqueamos el cambio
+            // si ocurre un error de BD.
+            return true;
         }
-
-    } catch (SQLException e) {
-
-        System.out.println(
-                "Error al verificar si la garantía "
-                        + "tiene un préstamo pendiente."
-        );
-
-        e.printStackTrace();
-
-        // Por seguridad bloqueamos el cambio
-        // si ocurre un error de BD.
-        return true;
-    }
-
-    return false;
-}
-
-// =====================================================
-// ANULAR PRÉSTAMO
-// =====================================================
-
-public boolean anular(
-        int idPrestamo,
-        String motivo,
-        int idUsuarioAnulacion
-) {
-
-    String sql = """
-            UPDATE prestamo
-            SET estado = 'ANULADO',
-                motivo_anulacion = ?,
-                fecha_anulacion = NOW(),
-                id_usuario_anulacion = ?
-            WHERE id_prestamo = ?
-              AND estado IN ('ACTIVO', 'VENCIDO')
-            """;
-
-    try (
-        PreparedStatement sentencia =
-                conexion.prepareStatement(sql)
-    ) {
-
-        sentencia.setString(
-                1,
-                motivo
-        );
-
-        sentencia.setInt(
-                2,
-                idUsuarioAnulacion
-        );
-
-        sentencia.setInt(
-                3,
-                idPrestamo
-        );
-
-        int filasAfectadas =
-                sentencia.executeUpdate();
-
-        return filasAfectadas > 0;
-
-    } catch (SQLException e) {
-
-        System.out.println(
-                "Error al anular el préstamo."
-        );
-
-        e.printStackTrace();
 
         return false;
     }
-}
+
+    // =====================================================
+    // ANULAR PRÉSTAMO
+    // =====================================================
+
+    public boolean anular(
+            int idPrestamo,
+            String motivo,
+            int idUsuarioAnulacion
+    ) {
+
+        String sql = """
+                UPDATE prestamo
+                SET estado = 'ANULADO',
+                    motivo_anulacion = ?,
+                    fecha_anulacion = NOW(),
+                    id_usuario_anulacion = ?
+                WHERE id_prestamo = ?
+                  AND estado IN ('ACTIVO', 'VENCIDO')
+                """;
+
+        try (
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(sql)
+        ) {
+
+            sentencia.setString(
+                    1,
+                    motivo
+            );
+
+            sentencia.setInt(
+                    2,
+                    idUsuarioAnulacion
+            );
+
+            sentencia.setInt(
+                    3,
+                    idPrestamo
+            );
+
+            int filasAfectadas =
+                    sentencia.executeUpdate();
+
+            return filasAfectadas > 0;
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                    "Error al anular el préstamo."
+            );
+
+            e.printStackTrace();
+
+            return false;
+        }
+    }
 
     // =====================================================
     // ELIMINAR
@@ -837,10 +848,10 @@ public boolean anular(
                 """;
 
         try (
-            PreparedStatement sentencia =
-                    conexion.prepareStatement(
-                            sql
-                    )
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(
+                                sql
+                        )
         ) {
 
             sentencia.setInt(
@@ -864,55 +875,145 @@ public boolean anular(
             return false;
         }
     }
+
     // =====================================================
-// ACTUALIZAR ESTADOS SEGÚN FECHA DE VENCIMIENTO
-// =====================================================
-public void actualizarEstadosPorFecha() {
+    // ACTUALIZAR ESTADOS SEGÚN FECHA DE VENCIMIENTO
+    // =====================================================
 
-    String sqlVencidos = """
-            UPDATE prestamo
-            SET estado = 'VENCIDO'
-            WHERE estado = 'ACTIVO'
-              AND fecha_vencimiento < CURDATE()
-              AND saldo_pendiente > 0
-            """;
+    public void actualizarEstadosPorFecha() {
 
-    String sqlActivos = """
-            UPDATE prestamo
-            SET estado = 'ACTIVO'
-            WHERE estado = 'VENCIDO'
-              AND fecha_vencimiento >= CURDATE()
-              AND saldo_pendiente > 0
-            """;
+        String sqlVencidos = """
+                UPDATE prestamo
+                SET estado = 'VENCIDO'
+                WHERE estado = 'ACTIVO'
+                  AND fecha_vencimiento < CURDATE()
+                  AND saldo_pendiente > 0
+                """;
 
-    try {
+        String sqlActivos = """
+                UPDATE prestamo
+                SET estado = 'ACTIVO'
+                WHERE estado = 'VENCIDO'
+                  AND fecha_vencimiento >= CURDATE()
+                  AND saldo_pendiente > 0
+                """;
 
-        PreparedStatement sentenciaVencidos =
-                conexion.prepareStatement(
-                        sqlVencidos
-                );
+        try {
 
-        sentenciaVencidos.executeUpdate();
+            PreparedStatement sentenciaVencidos =
+                    conexion.prepareStatement(
+                            sqlVencidos
+                    );
 
-        sentenciaVencidos.close();
+            sentenciaVencidos.executeUpdate();
 
-        PreparedStatement sentenciaActivos =
-                conexion.prepareStatement(
-                        sqlActivos
-                );
+            sentenciaVencidos.close();
 
-        sentenciaActivos.executeUpdate();
+            PreparedStatement sentenciaActivos =
+                    conexion.prepareStatement(
+                            sqlActivos
+                    );
 
-        sentenciaActivos.close();
+            sentenciaActivos.executeUpdate();
 
-    } catch (SQLException e) {
+            sentenciaActivos.close();
 
-        System.out.println(
-                "Error al actualizar los estados "
-                        + "de los préstamos por fecha."
-        );
+        } catch (SQLException e) {
 
-        e.printStackTrace();
+            System.out.println(
+                    "Error al actualizar los estados "
+                            + "de los préstamos por fecha."
+            );
+
+            e.printStackTrace();
+        }
     }
-}
+
+    // =====================================================
+    // REMATAR / VENDER GARANTÍA (TRANSACCIÓN COMPLETA)
+    // =====================================================
+
+    public boolean rematarGarantia(
+            int idPrestamo,
+            int idGarantia,
+            double montoVenta,
+            String observacion,
+            int idUsuario
+    ) {
+        String sqlPrestamo = """
+                UPDATE prestamo
+                SET estado = 'CANCELADO',
+                    saldo_pendiente = 0,
+                    interes_pendiente = 0,
+                    observaciones = CONCAT(
+                        COALESCE(observaciones, ''),
+                        CASE WHEN COALESCE(observaciones, '') = '' THEN '' ELSE ' | ' END,
+                        ?
+                    )
+                WHERE id_prestamo = ?
+                  AND estado = 'VENCIDO'
+                """;
+
+        String sqlGarantia = """
+                UPDATE garantia
+                SET estado = 'VENDIDA'
+                WHERE id_garantia = ?
+                """;
+
+        String sqlAuditoria = """
+                INSERT INTO auditoria (id_usuario, accion, descripcion, fecha, hora)
+                VALUES (?, 'REMATAR_GARANTIA', ?, CURDATE(), CURTIME())
+                """;
+
+        try {
+            conexion.setAutoCommit(false);
+
+            String nota = "Rematada/Vendida por Bs. " + montoVenta
+                    + (observacion != null && !observacion.isBlank() ? " - " + observacion.trim() : "");
+
+            try (PreparedStatement psPrestamo = conexion.prepareStatement(sqlPrestamo)) {
+                psPrestamo.setString(1, nota);
+                psPrestamo.setInt(2, idPrestamo);
+                if (psPrestamo.executeUpdate() == 0) {
+                    conexion.rollback();
+                    return false;
+                }
+            }
+
+            try (PreparedStatement psGarantia = conexion.prepareStatement(sqlGarantia)) {
+                psGarantia.setInt(1, idGarantia);
+                if (psGarantia.executeUpdate() == 0) {
+                    conexion.rollback();
+                    return false;
+                }
+            }
+
+            try (PreparedStatement psAuditoria = conexion.prepareStatement(sqlAuditoria)) {
+                psAuditoria.setInt(1, idUsuario);
+                psAuditoria.setString(2, "Préstamo ID " + idPrestamo + " liquidado por remate de garantía ID "
+                        + idGarantia + ". Monto venta: Bs. " + montoVenta
+                        + (observacion != null && !observacion.isBlank() ? ". Obs: " + observacion.trim() : ""));
+                psAuditoria.executeUpdate();
+            }
+
+            conexion.commit();
+            return true;
+
+        } catch (SQLException e) {
+            try {
+                conexion.rollback();
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+            System.out.println("Error al rematar/vender la garantía.");
+            e.printStackTrace();
+            return false;
+        } finally {
+            try {
+                conexion.setAutoCommit(true);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 }

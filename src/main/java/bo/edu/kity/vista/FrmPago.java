@@ -39,6 +39,7 @@ import bo.edu.kity.modelo.Prestamo;
 import bo.edu.kity.modelo.Usuario;
 import bo.edu.kity.reporte.GeneradorReciboPago;
 import bo.edu.kity.servicio.PrestamoServicio;
+import bo.edu.kity.util.EstiloUI;
 
 public class FrmPago extends JInternalFrame {
 
@@ -259,6 +260,9 @@ public class FrmPago extends JInternalFrame {
         configurarBoton(
                 btnLimpiar
         );
+        EstiloUI.botonPrimario(btnCalcular);
+        EstiloUI.botonExito(btnRegistrar);
+        EstiloUI.botonNeutro(btnLimpiar);
 
         // =================================================
         // TABLA HISTORIAL
@@ -971,62 +975,9 @@ public class FrmPago extends JInternalFrame {
 
     private void configurarTablaHistorial() {
 
-        tablaHistorialPagos.setRowHeight(
-                28
-        );
-
-        tablaHistorialPagos.setFillsViewportHeight(
-                true
-        );
-
-        tablaHistorialPagos.setShowHorizontalLines(
-                true
-        );
-
-        tablaHistorialPagos.setShowVerticalLines(
-                false
-        );
-
-        tablaHistorialPagos.setGridColor(
-                new Color(
-                        225,
-                        228,
-                        233
-                )
-        );
-
-        JTableHeader encabezado =
-                tablaHistorialPagos.getTableHeader();
-
-        encabezado.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
-        );
-
-        DefaultTableCellRenderer centro =
-                new DefaultTableCellRenderer();
-
-        centro.setHorizontalAlignment(
-                SwingConstants.CENTER
-        );
-
-        for (
-                int i = 0;
-                i < tablaHistorialPagos.getColumnCount();
-                i++
-        ) {
-            tablaHistorialPagos
-                    .getColumnModel()
-                    .getColumn(i)
-                    .setCellRenderer(
-                            centro
-                    );
-        }
+        // Columna 6 ("Tipo") se resalta junto con el efecto cebra y centrado
+        EstiloUI.estilizarTabla(tablaHistorialPagos, 6);
     }
-
     // =====================================================
     // EVENTOS
     // =====================================================
@@ -1093,7 +1044,7 @@ public class FrmPago extends JInternalFrame {
             ) {
 
                 double total =
-                        redondear(
+                        PrestamoServicio.redondear(
                                 prestamo
                                         .getSaldoPendiente()
                                         + prestamo
@@ -1163,19 +1114,19 @@ public class FrmPago extends JInternalFrame {
         }
 
         double capital =
-                redondear(
+                PrestamoServicio.redondear(
                         prestamo
                                 .getSaldoPendiente()
                 );
 
         double interes =
-                redondear(
+                PrestamoServicio.redondear(
                         prestamo
                                 .getInteresPendiente()
                 );
 
         double totalPagar =
-                redondear(
+                PrestamoServicio.redondear(
                         capital + interes
                 );
 
@@ -1302,7 +1253,7 @@ public class FrmPago extends JInternalFrame {
             }
 
             double restante =
-                    redondear(
+                    PrestamoServicio.redondear(
                             saldo - monto
                     );
 
@@ -1908,16 +1859,5 @@ public class FrmPago extends JInternalFrame {
         }
     }
 
-    // =====================================================
-    // REDONDEAR
-    // =====================================================
 
-    private double redondear(
-            double valor
-    ) {
-
-        return Math.round(
-                valor * 100.0
-        ) / 100.0;
-    }
 }

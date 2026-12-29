@@ -26,6 +26,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import bo.edu.kity.modelo.Usuario;
+import bo.edu.kity.util.EstiloUI;
 
 public class FrmPrincipal extends JFrame {
 
@@ -33,14 +34,14 @@ public class FrmPrincipal extends JFrame {
     // COLORES
     // =====================================================
 
-    private static final Color COLOR_FONDO = new Color(245, 247, 250);
-    private static final Color COLOR_MENU = new Color(35, 45, 65);
+    private static final Color COLOR_FONDO = EstiloUI.FONDO;
+    private static final Color COLOR_MENU = EstiloUI.PRIMARIO_OSCURO;
     private static final Color COLOR_MENU_TEXTO = Color.WHITE;
-    private static final Color COLOR_TITULO = new Color(35, 45, 65);
-    private static final Color COLOR_SUBTITULO = new Color(95, 105, 120);
-    private static final Color COLOR_ESTADO = new Color(248, 249, 251);
-    private static final Color COLOR_BORDE = new Color(215, 220, 228);
-    private static final Color COLOR_CONECTADO = new Color(0, 120, 70);
+    private static final Color COLOR_TITULO = EstiloUI.TEXTO_TITULO;
+    private static final Color COLOR_SUBTITULO = EstiloUI.TEXTO_SUBTITULO;
+    private static final Color COLOR_ESTADO = EstiloUI.PANEL;
+    private static final Color COLOR_BORDE = EstiloUI.BORDE;
+    private static final Color COLOR_CONECTADO = EstiloUI.EXITO;
 
     // =====================================================
     // DATOS GENERALES
@@ -75,6 +76,13 @@ public class FrmPrincipal extends JFrame {
 
         // VENTANA
         setTitle("Sistema de Gestión de Préstamos KITY [" + usuarioAutenticado.getRol() + "]");
+
+        // Ícono de la ventana (barra superior / barra de tareas)
+        URL urlIcono = getClass().getResource("/assets/logo.png");
+        if (urlIcono != null) {
+            setIconImage(new ImageIcon(urlIcono).getImage());
+        }
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1200, 750);
         setMinimumSize(new Dimension(950, 620));
@@ -224,7 +232,7 @@ public class FrmPrincipal extends JFrame {
         lblLogo.setHorizontalAlignment(SwingConstants.CENTER);
         lblLogo.setPreferredSize(new Dimension(200, 170));
 
-        URL urlLogo = getClass().getResource("/imagenes/logo.png");
+        URL urlLogo = getClass().getResource("/assets/logo.png");
         if (urlLogo != null) {
             ImageIcon iconoOriginal = new ImageIcon(urlLogo);
             Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(190, 160, Image.SCALE_SMOOTH);
@@ -261,8 +269,8 @@ public class FrmPrincipal extends JFrame {
         JMenuBar barraMenu = new JMenuBar();
         barraMenu.setBackground(COLOR_MENU);
         barraMenu.setOpaque(true);
-        barraMenu.setBorder(new EmptyBorder(5, 10, 5, 10));
-        barraMenu.setPreferredSize(new Dimension(0, 42));
+        barraMenu.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, EstiloUI.PRIMARIO));
+        barraMenu.setPreferredSize(new Dimension(0, 44));
         return barraMenu;
     }
 
@@ -317,10 +325,12 @@ public class FrmPrincipal extends JFrame {
 
         barraMenu.add(Box.createHorizontalGlue());
 
-        JLabel lblSistema = new JLabel("KITY");
-        lblSistema.setForeground(Color.WHITE);
-        lblSistema.setFont(new Font("SansSerif", Font.BOLD, 14));
-        lblSistema.setBorder(new EmptyBorder(0, 10, 0, 10));
+        JLabel lblSistema = new JLabel(
+                "KITY  •  " + usuarioAutenticado.getRol()
+        );
+        lblSistema.setForeground(new Color(226, 232, 240));
+        lblSistema.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblSistema.setBorder(new EmptyBorder(0, 12, 0, 12));
         barraMenu.add(lblSistema);
     }
 
@@ -362,7 +372,7 @@ public class FrmPrincipal extends JFrame {
         ));
 
         JLabel lblUsuario = new JLabel(
-                "Usuario conectado: " + usuarioAutenticado.obtenerNombreCompleto()
+                "Usuario: " + usuarioAutenticado.obtenerNombreCompleto()
                         + "   |   Rol: " + usuarioAutenticado.getRol()
         );
         lblUsuario.setFont(new Font("SansSerif", Font.PLAIN, 12));
@@ -448,7 +458,8 @@ public class FrmPrincipal extends JFrame {
 
     private void abrirFrmDashboard() {
         for (var ventana : escritorio.getAllFrames()) {
-            if (ventana instanceof FrmDashboard) {
+            if (ventana instanceof FrmDashboard dashboard) {
+                dashboard.cargarDatos();
                 seleccionarVentana(ventana);
                 return;
             }

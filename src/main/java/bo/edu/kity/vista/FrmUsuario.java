@@ -29,28 +29,28 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 
 import bo.edu.kity.dao.UsuarioDAO;
 import bo.edu.kity.modelo.Usuario;
 import bo.edu.kity.servicio.AuditoriaServicio;
 import bo.edu.kity.util.Constantes;
+import bo.edu.kity.util.EstiloUI;
 
 public class FrmUsuario extends JInternalFrame {
 
     // =====================================================
-    // COLORES GENERALES
+    // COLORES GENERALES (UNIFICADOS CON EstiloUI)
     // =====================================================
 
-    private static final Color COLOR_FONDO = new Color(245, 247, 250);
-    private static final Color COLOR_PANEL = Color.WHITE;
-    private static final Color COLOR_TITULO = new Color(35, 45, 65);
-    private static final Color COLOR_SUBTITULO = new Color(90, 100, 115);
-    private static final Color COLOR_BORDE = new Color(215, 220, 228);
-    private static final Color COLOR_CAMPO_BLOQUEADO = new Color(238, 241, 245);
+    private static final Color COLOR_FONDO = EstiloUI.FONDO;
+    private static final Color COLOR_PANEL = EstiloUI.PANEL;
+    private static final Color COLOR_TITULO = EstiloUI.TEXTO_TITULO;
+    private static final Color COLOR_SUBTITULO = EstiloUI.TEXTO_SUBTITULO;
+    private static final Color COLOR_BORDE = EstiloUI.BORDE;
+    private static final Color COLOR_CAMPO_BLOQUEADO = EstiloUI.CAMPO_BLOQUEADO;
 
     // =====================================================
-    // COLORES DE ESTADO
+    // COLORES DE ESTADO (SEMÁFORO)
     // =====================================================
 
     private static final Color VERDE_FONDO = new Color(198, 239, 206);
@@ -158,6 +158,13 @@ public class FrmUsuario extends JInternalFrame {
         configurarBoton(btnCambiarEstado);
         configurarBoton(btnBuscar);
         configurarBoton(btnLimpiar);
+
+        EstiloUI.botonNeutro(btnNuevo);
+        EstiloUI.botonExito(btnGuardar);
+        EstiloUI.botonPrimario(btnActualizar);
+        EstiloUI.botonPeligro(btnCambiarEstado);
+        EstiloUI.botonPrimario(btnBuscar);
+        EstiloUI.botonNeutro(btnLimpiar);
 
         // TABLA
         modeloTabla = new DefaultTableModel(
@@ -415,28 +422,11 @@ public class FrmUsuario extends JInternalFrame {
     // =====================================================
 
     private void configurarTabla() {
+        // Efecto cebra, encabezado moderno y centrado global
+        EstiloUI.estilizarTabla(tablaUsuarios, 9);
 
-        tablaUsuarios.setRowHeight(30);
-        tablaUsuarios.setFillsViewportHeight(true);
-        tablaUsuarios.setGridColor(new Color(225, 228, 233));
-        tablaUsuarios.setShowHorizontalLines(true);
-        tablaUsuarios.setShowVerticalLines(false);
-
-        JTableHeader encabezado = tablaUsuarios.getTableHeader();
-        encabezado.setFont(new Font("SansSerif", Font.BOLD, 12));
-        encabezado.setPreferredSize(new Dimension(encabezado.getPreferredSize().width, 32));
-
-        // SEMÁFORO ESTADO (columna 9)
+        // Semáforo con fondo de color en columna Estado (9)
         tablaUsuarios.getColumnModel().getColumn(9).setCellRenderer(new EstadoUsuarioRenderer());
-
-        // CENTRAR ALGUNAS COLUMNAS
-        DefaultTableCellRenderer centro = new DefaultTableCellRenderer();
-        centro.setHorizontalAlignment(SwingConstants.CENTER);
-
-        int[] columnasCentro = {0, 1, 3, 6, 8, 10};
-        for (int columna : columnasCentro) {
-            tablaUsuarios.getColumnModel().getColumn(columna).setCellRenderer(centro);
-        }
 
         // ANCHOS
         tablaUsuarios.getColumnModel().getColumn(0).setPreferredWidth(45);
@@ -474,18 +464,18 @@ public class FrmUsuario extends JInternalFrame {
             }
 
             switch (estado) {
-                case "ACTIVO":
+                case "ACTIVO" -> {
                     componente.setBackground(VERDE_FONDO);
                     componente.setForeground(VERDE_TEXTO);
-                    break;
-                case "INACTIVO":
+                }
+                case "INACTIVO" -> {
                     componente.setBackground(ROJO_FONDO);
                     componente.setForeground(ROJO_TEXTO);
-                    break;
-                default:
+                }
+                default -> {
                     componente.setBackground(Color.WHITE);
                     componente.setForeground(Color.BLACK);
-                    break;
+                }
             }
 
             return componente;

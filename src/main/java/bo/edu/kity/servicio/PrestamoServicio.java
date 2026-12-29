@@ -20,7 +20,7 @@ public class PrestamoServicio {
             Prestamo prestamo,
             int idUsuarioAuditoria
     ) {
-
+        ultimoError = null;
         Connection conexion =
                 Conexion.getConexion();
 
@@ -152,18 +152,16 @@ public class PrestamoServicio {
                 // CALCULAR INTERÉS INICIAL
                 // ========================================
 
-                double interesInicial =
-                        prestamo.getSaldoPendiente()
-                                * (prestamo.getTasaInteres() / 100.0);
 
-                interesInicial =
-                        redondear(
-                                interesInicial
-                        );
 
-                prestamo.setInteresPendiente(
-                        interesInicial
+                double interesInicial = calcularInteres(
+                        prestamo.getSaldoPendiente(),
+                        prestamo.getTasaInteres()
                 );
+
+                prestamo.setInteresPendiente(interesInicial);
+
+
 
                 sentenciaPrestamo.setDouble(
                         11,
@@ -279,12 +277,15 @@ public class PrestamoServicio {
         } catch (SQLException e) {
 
             try {
-
                 conexion.rollback();
-
             } catch (SQLException ex) {
-
                 ex.printStackTrace();
+            }
+
+            if ("45000".equals(e.getSQLState())) {
+                ultimoError = e.getMessage();
+            } else {
+                ultimoError = null;
             }
 
             System.out.println(
@@ -294,7 +295,6 @@ public class PrestamoServicio {
             e.printStackTrace();
 
             return false;
-
         } finally {
 
             try {
@@ -1412,12 +1412,26 @@ public class PrestamoServicio {
     // REDONDEAR DINERO
     // ========================================
 
-    private double redondear(
-            double valor
-    ) {
+    // ========================================
+// CÁLCULOS FINANCIEROS CENTRALIZADOS
+// ========================================
 
-        return Math.round(
-                valor * 100.0
-        ) / 100.0;
+    public static double redondear(double valor) {
+        return Math.round(valor * 100.0) / 100.0;
     }
+
+    public static double calcularInteres(double capital, double tasaPorcentaje) {
+        return redondear(capital * (tasaPorcentaje / 100.0));
+    }
+
+    public static double calcularTotalPagar(double capital, double tasaPorcentaje) {
+        double interes = calcularInteres(capital, tasaPorcentaje);
+        return redondear(capital + interes);
+    }
+    private String ultimoError;
+
+    public String getUltimoError() {
+        return ultimoError;
+    }
+
 }

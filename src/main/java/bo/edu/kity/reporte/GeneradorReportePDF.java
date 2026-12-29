@@ -359,7 +359,7 @@ public class GeneradorReportePDF {
             URL urlLogo =
                     getClass()
                             .getResource(
-                                    "/imagenes/logo.png"
+                                    "/assets/logo.png"
                             );
 
             if (
